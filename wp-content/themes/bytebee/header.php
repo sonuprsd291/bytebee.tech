@@ -3,23 +3,44 @@
 <head>
 <meta charset="<?php bloginfo( 'charset' ); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f5b700">
+<meta name="theme-color" content="#0c0c0d">
+<link rel="preload" href="<?php echo esc_url( get_template_directory_uri() . '/assets/fonts/space-grotesk.woff2' ); ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?php echo esc_url( get_template_directory_uri() . '/assets/fonts/inter.woff2' ); ?>" as="font" type="font/woff2" crossorigin>
 <?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <a class="skip-link screen-reader-text" href="#content"><?php esc_html_e( 'Skip to content', 'bytebee' ); ?></a>
-<header class="site-header">
-	<div class="wrap header-bar">
-		<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home">
+
+<div class="topbar">
+	<div class="wrap">
+		<b><?php esc_html_e( 'Trending', 'bytebee' ); ?></b>
+		<nav class="trending" aria-label="<?php esc_attr_e( 'Trending stories', 'bytebee' ); ?>">
 			<?php
-			if ( has_custom_logo() ) {
-				echo wp_get_attachment_image( get_theme_mod( 'custom_logo' ), 'thumbnail', false, array( 'alt' => '' ) );
+			$trend = get_posts( array( 'numberposts' => 4, 'orderby' => 'comment_count date', 'suppress_filters' => false ) );
+			foreach ( $trend as $t ) {
+				printf( '<a href="%s">%s</a>', esc_url( get_permalink( $t ) ), esc_html( wp_trim_words( get_the_title( $t ), 9, '…' ) ) );
 			}
 			?>
-			<span>byte<b>bee</b></span>
+		</nav>
+		<span class="date"><?php echo esc_html( wp_date( 'l, j F Y' ) ); ?></span>
+		<?php $ig = bytebee_social_url( 'instagram' ); $yt = bytebee_social_url( 'youtube' ); ?>
+		<span class="top-follow">
+			<?php if ( $yt ) : ?><a href="<?php echo esc_url( $yt ); ?>" target="_blank" rel="noopener me" aria-label="YouTube"><?php echo bytebee_icon( 'youtube' ); // phpcs:ignore ?></a><?php endif; ?>
+			<?php if ( $ig ) : ?><a href="<?php echo esc_url( $ig ); ?>" target="_blank" rel="noopener me"><?php echo bytebee_icon( 'instagram' ); // phpcs:ignore ?> <?php echo esc_html( bytebee_handle() ); ?></a><?php endif; ?>
+		</span>
+	</div>
+</div>
+
+<header class="site-header">
+	<div class="wrap header-bar">
+		<a class="logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
+			<?php if ( has_custom_logo() ) : ?>
+				<?php echo wp_get_attachment_image( get_theme_mod( 'custom_logo' ), 'medium', false, array( 'alt' => '' ) ); ?>
+			<?php else : ?>
+				<span>byte<span class="bee">bee</span><span class="tld">.tech</span></span>
+			<?php endif; ?>
 		</a>
-		<button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav"><?php esc_html_e( 'Menu', 'bytebee' ); ?></button>
 		<nav id="primary-nav" class="primary-nav" aria-label="<?php esc_attr_e( 'Primary', 'bytebee' ); ?>">
 			<?php
 			wp_nav_menu( array(
@@ -30,10 +51,18 @@
 			) );
 			?>
 		</nav>
-		<form class="header-search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
-			<label class="screen-reader-text" for="hs"><?php esc_html_e( 'Search', 'bytebee' ); ?></label>
-			<input id="hs" type="search" name="s" placeholder="<?php esc_attr_e( 'Search…', 'bytebee' ); ?>" value="<?php echo esc_attr( get_search_query() ); ?>">
+		<div class="header-tools">
+			<button class="icon-btn search-toggle" aria-expanded="false" aria-controls="search-panel" aria-label="<?php esc_attr_e( 'Search', 'bytebee' ); ?>"><?php echo bytebee_icon( 'search' ); // phpcs:ignore ?></button>
+			<button class="icon-btn nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="<?php esc_attr_e( 'Menu', 'bytebee' ); ?>"><?php echo bytebee_icon( 'menu' ); // phpcs:ignore ?></button>
+		</div>
+	</div>
+	<div id="search-panel" class="search-panel">
+		<form class="wrap" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+			<label class="screen-reader-text" for="hs"><?php esc_html_e( 'Search ByteBee', 'bytebee' ); ?></label>
+			<input id="hs" type="search" name="s" placeholder="<?php esc_attr_e( 'Search gadgets, reviews, news…', 'bytebee' ); ?>" value="<?php echo esc_attr( get_search_query() ); ?>">
+			<button class="btn btn-bee" type="submit"><?php esc_html_e( 'Search', 'bytebee' ); ?></button>
 		</form>
 	</div>
+	<?php if ( is_singular( 'post' ) ) : ?><div class="read-progress" aria-hidden="true"></div><?php endif; ?>
 </header>
 <main id="content">

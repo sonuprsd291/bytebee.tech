@@ -1,33 +1,26 @@
 <?php
-/**
- * /gadgets/ page: renders the list in inc/gadgets.php.
- * Any text written in the page editor shows above the grid.
- */
+/** /gadgets/: every pick from inc/gadgets.php. */
 get_header();
 $gadgets = require get_template_directory() . '/inc/gadgets.php';
 ?>
-<div class="wrap page-content">
-	<header class="archive-head">
-		<span class="eyebrow"><?php esc_html_e( 'Shop our picks', 'bytebee' ); ?></span>
-		<h1><?php esc_html_e( 'Links to the coolest gadgets', 'bytebee' ); ?></h1>
-		<p><?php esc_html_e( 'Everything we have featured on ByteBee, in one place. Prices change often, so check the store for the latest.', 'bytebee' ); ?></p>
-	</header>
-	<?php
-	while ( have_posts() ) {
-		the_post();
-		$content = get_post_field( 'post_content' );
-		// Only show editor text that isn't leftover page-builder markup.
-		if ( $content && false === strpos( $content, 'elementor' ) && ! get_post_meta( get_the_ID(), '_elementor_edit_mode', true ) ) {
-			echo '<div class="prose" style="margin:24px 0 0">';
-			the_content();
-			echo '</div>';
-		}
-	}
-	?>
-	<section class="section" style="border:0">
-		<?php bytebee_gadget_grid( $gadgets ); ?>
+<header class="on-dark arch-head">
+	<div class="wrap enter">
+		<span class="kicker"><?php esc_html_e( 'Shop our picks', 'bytebee' ); ?></span>
+		<h1><?php esc_html_e( 'Coolest gadgets', 'bytebee' ); ?></h1>
+		<p><?php printf( esc_html__( '%d gadgets we have featured, with links to buy. Prices change often, so check the store before you order.', 'bytebee' ), count( $gadgets ) ); ?></p>
+	</div>
+</header>
+<section class="section">
+	<div class="wrap">
+		<div class="gadget-grid"><?php bytebee_gadget_cards( $gadgets ); ?></div>
+		<?php $follow = bytebee_follow_buttons(); if ( $follow ) : ?>
+			<aside class="follow-box" style="margin-top:40px">
+				<div><strong><?php esc_html_e( 'See these gadgets in action', 'bytebee' ); ?></strong><p><?php printf( esc_html__( 'We test new finds on camera every week. Follow %s.', 'bytebee' ), esc_html( bytebee_handle() ) ); ?></p></div>
+				<div class="actions"><?php echo $follow; // phpcs:ignore ?></div>
+			</aside>
+		<?php endif; ?>
 		<p class="disclosure"><?php esc_html_e( 'Some of these are affiliate links. If you buy through them we may earn a small commission, at no extra cost to you.', 'bytebee' ); ?></p>
-	</section>
-</div>
+	</div>
+</section>
 <?php
 get_footer();

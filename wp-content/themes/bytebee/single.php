@@ -2,57 +2,89 @@
 get_header();
 while ( have_posts() ) :
 	the_post();
-	$cat = bytebee_primary_category();
+	ob_start();
+	the_content();
+	wp_link_pages();
+	$content = ob_get_clean();
+	$toc     = $GLOBALS['bytebee_toc'];
+	$u       = rawurlencode( get_permalink() );
+	$t       = rawurlencode( wp_strip_all_tags( get_the_title() ) );
 	?>
 	<article <?php post_class(); ?>>
-		<header class="article-head wrap">
-			<?php if ( $cat ) : ?>
-				<a class="chip" href="<?php echo esc_url( get_category_link( $cat ) ); ?>"><?php echo esc_html( $cat->name ); ?></a>
-			<?php endif; ?>
-			<h1><?php the_title(); ?></h1>
-			<?php if ( has_excerpt() ) : ?>
-				<p class="dek"><?php echo esc_html( get_the_excerpt() ); ?></p>
-			<?php endif; ?>
-			<div class="meta">
-				<span><?php echo esc_html( get_the_author() ); ?></span><span aria-hidden="true">·</span>
-				<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time><span aria-hidden="true">·</span>
-				<span><?php echo esc_html( sprintf( __( '%d min read', 'bytebee' ), bytebee_reading_time() ) ); ?></span>
+		<header class="on-dark a-head">
+			<div class="wrap">
+				<div class="inner enter">
+					<?php echo bytebee_kicker(); // phpcs:ignore ?>
+					<h1><?php the_title(); ?></h1>
+					<?php if ( has_excerpt() ) : ?><p class="dek"><?php echo esc_html( get_the_excerpt() ); ?></p><?php endif; ?>
+					<div class="byline">
+						<?php echo get_avatar( get_the_author_meta( 'ID' ), 40, '', '' ); ?>
+						<span><?php esc_html_e( 'By', 'bytebee' ); ?> <strong><?php the_author(); ?></strong></span>
+						<span aria-hidden="true">·</span>
+						<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date( 'j F Y' ) ); ?></time>
+						<span aria-hidden="true">·</span>
+						<span><?php echo esc_html( sprintf( __( '%d min read', 'bytebee' ), bytebee_reading_time() ) ); ?></span>
+					</div>
+				</div>
 			</div>
 		</header>
 
 		<?php if ( has_post_thumbnail() ) : ?>
-			<figure class="article-hero wrap">
-				<?php the_post_thumbnail( 'large', array( 'loading' => 'eager', 'fetchpriority' => 'high' ) ); ?>
-				<?php if ( get_the_post_thumbnail_caption() ) : ?><figcaption><?php the_post_thumbnail_caption(); ?></figcaption><?php endif; ?>
-			</figure>
+			<div class="a-hero">
+				<div class="wrap"><?php the_post_thumbnail( 'full', array( 'loading' => 'eager', 'fetchpriority' => 'high', 'alt' => '', 'sizes' => '(max-width: 1320px) 100vw, 1280px' ) ); ?></div>
+			</div>
 		<?php endif; ?>
 
-		<div class="prose wrap">
-			<?php
-			the_content();
-			wp_link_pages();
-			?>
-		</div>
+		<div class="wrap a-body">
+			<aside class="a-aside">
+				<?php if ( count( $toc ) > 1 ) : ?>
+					<nav aria-label="<?php esc_attr_e( 'In this story', 'bytebee' ); ?>">
+						<h2><?php esc_html_e( 'In this story', 'bytebee' ); ?></h2>
+						<ol class="toc">
+							<?php foreach ( $toc as $item ) { printf( '<li><a href="#%s">%s</a></li>', esc_attr( $item[0] ), esc_html( $item[1] ) ); } ?>
+						</ol>
+					</nav>
+				<?php endif; ?>
+				<div>
+					<h2><?php esc_html_e( 'Share', 'bytebee' ); ?></h2>
+					<div class="share">
+						<a href="https://wa.me/?text=<?php echo $t . '%20' . $u; // phpcs:ignore ?>" target="_blank" rel="noopener" aria-label="WhatsApp"><?php echo bytebee_icon( 'whatsapp' ); // phpcs:ignore ?></a>
+						<a href="https://twitter.com/intent/tweet?url=<?php echo $u; ?>&amp;text=<?php echo $t; // phpcs:ignore ?>" target="_blank" rel="noopener" aria-label="X"><?php echo bytebee_icon( 'x' ); // phpcs:ignore ?></a>
+						<a href="https://www.facebook.com/sharer/sharer.php?u=<?php echo $u; // phpcs:ignore ?>" target="_blank" rel="noopener" aria-label="Facebook"><?php echo bytebee_icon( 'facebook' ); // phpcs:ignore ?></a>
+						<a href="<?php the_permalink(); ?>" class="copy-link" aria-label="<?php esc_attr_e( 'Copy link', 'bytebee' ); ?>"><?php echo bytebee_icon( 'link' ); // phpcs:ignore ?></a>
+					</div>
+				</div>
+			</aside>
 
-		<footer class="article-foot wrap">
-			<div class="tags"><?php the_tags( '', ' ' ); ?></div>
-			<div class="share">
+			<div>
+				<div class="prose"><?php echo $content; // phpcs:ignore -- filtered post content. ?></div>
+
+				<?php $follow = bytebee_follow_buttons(); if ( $follow ) : ?>
+					<aside class="follow-box">
+						<div>
+							<strong><?php esc_html_e( 'Liked this? See it on video.', 'bytebee' ); ?></strong>
+							<p><?php printf( esc_html__( 'Follow %s for unboxings, quick tips and deal alerts.', 'bytebee' ), esc_html( bytebee_handle() ) ); ?></p>
+						</div>
+						<div class="actions"><?php echo $follow; // phpcs:ignore ?></div>
+					</aside>
+				<?php endif; ?>
+
+				<footer class="a-foot">
+					<div class="tags"><?php the_tags( '', '' ); ?></div>
+					<div class="share">
+						<a href="https://wa.me/?text=<?php echo $t . '%20' . $u; // phpcs:ignore ?>" target="_blank" rel="noopener" aria-label="WhatsApp"><?php echo bytebee_icon( 'whatsapp' ); // phpcs:ignore ?></a>
+						<a href="https://twitter.com/intent/tweet?url=<?php echo $u; ?>&amp;text=<?php echo $t; // phpcs:ignore ?>" target="_blank" rel="noopener" aria-label="X"><?php echo bytebee_icon( 'x' ); // phpcs:ignore ?></a>
+						<a href="https://www.linkedin.com/sharing/share-offsite/?url=<?php echo $u; // phpcs:ignore ?>" target="_blank" rel="noopener" aria-label="LinkedIn"><?php echo bytebee_icon( 'linkedin' ); // phpcs:ignore ?></a>
+					</div>
+				</footer>
+
 				<?php
-				$u = rawurlencode( get_permalink() );
-				$t = rawurlencode( wp_strip_all_tags( get_the_title() ) );
+				if ( comments_open() || get_comments_number() ) {
+					comments_template();
+				}
 				?>
-				<a href="https://wa.me/?text=<?php echo $t . '%20' . $u; // phpcs:ignore ?>" target="_blank" rel="noopener">WhatsApp</a>
-				<a href="https://twitter.com/intent/tweet?url=<?php echo $u; ?>&text=<?php echo $t; // phpcs:ignore ?>" target="_blank" rel="noopener">X</a>
-				<a href="https://www.facebook.com/sharer/sharer.php?u=<?php echo $u; // phpcs:ignore ?>" target="_blank" rel="noopener">Facebook</a>
-				<a href="https://www.linkedin.com/sharing/share-offsite/?url=<?php echo $u; // phpcs:ignore ?>" target="_blank" rel="noopener">LinkedIn</a>
 			</div>
-		</footer>
-
-		<?php
-		if ( comments_open() || get_comments_number() ) {
-			comments_template();
-		}
-		?>
+		</div>
 	</article>
 
 	<?php
@@ -63,21 +95,23 @@ while ( have_posts() ) :
 		'no_found_rows'       => true,
 		'ignore_sticky_posts' => true,
 	) );
-	if ( ! $related->have_posts() ) {
+	if ( $related->post_count < 3 ) {
 		$related = new WP_Query( array( 'posts_per_page' => 3, 'post__not_in' => array( get_the_ID() ), 'no_found_rows' => true, 'ignore_sticky_posts' => true ) );
 	}
 	if ( $related->have_posts() ) :
 		?>
-		<section class="section wrap" style="margin-top:48px;border-top:1px solid var(--line)">
-			<div class="section-head"><h2><?php esc_html_e( 'Read next', 'bytebee' ); ?></h2></div>
-			<div class="grid">
-				<?php
-				while ( $related->have_posts() ) {
-					$related->the_post();
-					get_template_part( 'template-parts/card' );
-				}
-				wp_reset_postdata();
-				?>
+		<section class="section" style="padding-bottom:0">
+			<div class="wrap">
+				<div class="sec-head"><h2><span class="hex" aria-hidden="true"></span><?php esc_html_e( 'Read next', 'bytebee' ); ?></h2></div>
+				<div class="grid grid-3">
+					<?php
+					while ( $related->have_posts() ) {
+						$related->the_post();
+						get_template_part( 'template-parts/card' );
+					}
+					wp_reset_postdata();
+					?>
+				</div>
 			</div>
 		</section>
 		<?php
