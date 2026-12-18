@@ -1,0 +1,26 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+
+/** Appearance → Customize → ByteBee: hero text and social links. */
+add_action( 'customize_register', function ( $wp_customize ) {
+	$wp_customize->add_section( 'bytebee', array( 'title' => __( 'ByteBee', 'bytebee' ), 'priority' => 30 ) );
+
+	$fields = array(
+		'bytebee_hero_title'    => array( __( 'Homepage headline', 'bytebee' ), 'The go-to destination for gadget news', 'sanitize_text_field' ),
+		'bytebee_hero_text'     => array( __( 'Homepage intro', 'bytebee' ), 'Gadget news, honest reviews and the best deals, explained without the jargon.', 'sanitize_text_field' ),
+		'bytebee_footer_about'  => array( __( 'Footer about text', 'bytebee' ), 'ByteBee covers gadgets, apps and the tech you actually use, with reviews and deals picked for Indian buyers.', 'sanitize_text_field' ),
+		'bytebee_social_youtube'   => array( 'YouTube URL', '', 'esc_url_raw' ),
+		'bytebee_social_instagram' => array( 'Instagram URL', '', 'esc_url_raw' ),
+		'bytebee_social_x'         => array( 'X URL', '', 'esc_url_raw' ),
+		'bytebee_social_facebook'  => array( 'Facebook URL', '', 'esc_url_raw' ),
+	);
+	foreach ( $fields as $id => $f ) {
+		$wp_customize->add_setting( $id, array( 'default' => $f[1], 'sanitize_callback' => $f[2], 'transport' => 'refresh' ) );
+		$wp_customize->add_control( $id, array( 'label' => $f[0], 'section' => 'bytebee', 'type' => 'esc_url_raw' === $f[2] ? 'url' : 'text' ) );
+	}
+} );
+
+function bytebee_mod( $id, $default ) {
+	$v = get_theme_mod( $id, $default );
+	return '' === $v ? $default : $v;
+}

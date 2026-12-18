@@ -1,0 +1,111 @@
+<?php
+/**
+ * Basic SEO and social tags, so the site doesn't need an SEO plugin.
+ * Steps aside automatically if a dedicated SEO plugin is active.
+ */
+defined( 'ABSPATH' ) || exit;
+
+function bytebee_seo_plugin_active() {
+	return defined( 'AIOSEO_VERSION' ) || defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'SEOPRESS_VERSION' ) || class_exists( 'The_SEO_Framework\Load' );
+}
+
+function bytebee_description() {
+	if ( is_singular() ) {
+		$post = get_queried_object();
+		$text = has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_strip_all_tags( strip_shortcodes( $post->post_content ) );
+	} elseif ( is_category() || is_tag() || is_tax() ) {
+		$text = term_description() ? term_description() : sprintf( 'Latest %s news, reviews and guides from %s.', single_term_title( '', false ), get_bloginfo( 'name' ) );
+	} else {
+		$text = get_bloginfo( 'description' ) ? get_bloginfo( 'description' ) : bytebee_mod( 'bytebee_hero_text', '' );
+	}
+	$text = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( (string) $text ) ) );
+	return wp_html_excerpt( $text, 158, '…' );
+}
+
+add_action( 'wp_head', function () {
+	if ( bytebee_seo_plugin_active() ) {
+		return;
+	}
+	$desc  = bytebee_description();
+	$title = wp_get_document_title();
+	$url   = is_singular() ? get_permalink() : ( is_front_page() ? home_url( '/' ) : '' );
+	if ( ! $url && ( is_category() || is_tag() || is_tax() ) ) {
+		$url = get_term_link( get_queried_object() );
+	}
+	$image = '';
+	if ( is_singular() && has_post_thumbnail() ) {
+		$image = get_the_post_thumbnail_url( null, 'large' );
+	} elseif ( has_custom_logo() ) {
+		$image = wp_get_attachment_image_url( get_theme_mod( 'custom_logo' ), 'full' );
+	}
+
+	echo "\n<!-- ByteBee SEO -->\n";
+	if ( $desc ) {
+		printf( "<meta name=\"description\" content=\"%s\">\n", esc_attr( $desc ) );
+	}
+	if ( ( is_category() || is_tag() ) && $url && ! is_wp_error( $url ) ) {
+		printf( "<link rel=\"canonical\" href=\"%s\">\n", esc_url( $url ) );
+	}
+	$og = array(
+		'og:site_name'   => get_bloginfo( 'name' ),
+		'og:locale'      => get_locale(),
+		'og:type'        => is_single() ? 'article' : 'website',
+		'og:title'       => $title,
+		'og:description' => $desc,
+		'og:url'         => is_wp_error( $url ) ? '' : $url,
+		'og:image'       => $image,
+		'twitter:card'   => $image ? 'summary_large_image' : 'summary',
+	);
+	foreach ( $og as $prop => $val ) {
+		if ( $val ) {
+			$attr = 0 === strpos( $prop, 'twitter:' ) ? 'name' : 'property';
+			printf( "<meta %s=\"%s\" content=\"%s\">\n", $attr, esc_attr( $prop ), esc_attr( $val ) );
+		}
+	}
+	if ( is_single() ) {
+		printf( "<meta property=\"article:published_time\" content=\"%s\">\n", esc_attr( get_the_date( 'c' ) ) );
+		printf( "<meta property=\"article:modified_time\" content=\"%s\">\n", esc_attr( get_the_modified_date( 'c' ) ) );
+	}
+
+	$org = array(
+		'@type' => 'Organization',
+		'@id'   => home_url( '/#org' ),
+		'name'  => get_bloginfo( 'name' ),
+		'url'   => home_url( '/' ),
+	);
+	if ( has_custom_logo() ) {
+		$org['logo'] = wp_get_attachment_image_url( get_theme_mod( 'custom_logo' ), 'full' );
+	}
+	$graph = array(
+		$org,
+		array(
+			'@type'           => 'WebSite',
+			'@id'             => home_url( '/#website' ),
+			'url'             => home_url( '/' ),
+			'name'            => get_bloginfo( 'name' ),
+			'publisher'       => array( '@id' => home_url( '/#org' ) ),
+			'potentialAction' => array(
+				'@type'       => 'SearchAction',
+				'target'      => home_url( '/?s={search_term_string}' ),
+				'query-input' => 'required name=search_term_string',
+			),
+		),
+	);
+	if ( is_single() ) {
+		$article = array(
+			'@type'            => 'Article',
+			'headline'         => wp_strip_all_tags( get_the_title() ),
+			'description'      => $desc,
+			'datePublished'    => get_the_date( 'c' ),
+			'dateModified'     => get_the_modified_date( 'c' ),
+			'mainEntityOfPage' => get_permalink(),
+			'author'           => array( '@type' => 'Person', 'name' => get_the_author_meta( 'display_name', get_post_field( 'post_author' ) ) ),
+			'publisher'        => array( '@id' => home_url( '/#org' ) ),
+		);
+		if ( $image ) {
+			$article['image'] = $image;
+		}
+		$graph[] = $article;
+	}
+	printf( "<script type=\"application/ld+json\">%s</script>\n", wp_json_encode( array( '@context' => 'https://schema.org', '@graph' => $graph ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) );
+}, 2 );
