@@ -10,7 +10,7 @@
 			<h3><?php esc_html_e( 'Topics', 'bytebee' ); ?></h3>
 			<ul>
 				<?php
-				foreach ( get_categories( array( 'parent' => 0, 'hide_empty' => false, 'exclude' => (int) get_option( 'default_category' ) ) ) as $c ) {
+				foreach ( bytebee_top_categories() as $c ) {
 					printf( '<li><a href="%s">%s</a></li>', esc_url( get_category_link( $c ) ), esc_html( $c->name ) );
 				}
 				?>

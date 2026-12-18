@@ -75,11 +75,24 @@ function bytebee_topic_icon( $slug ) {
 	return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>';
 }
 
+/** Top-level categories in editorial order (known sections first). */
+function bytebee_top_categories() {
+	$order = array( 'news', 'reviews', 'tech', 'gaming', 'opinions', 'internet' );
+	$cats  = get_categories( array( 'parent' => 0, 'hide_empty' => false, 'exclude' => (int) get_option( 'default_category' ) ) );
+	usort( $cats, function ( $a, $b ) use ( $order ) {
+		$x = array_search( $a->slug, $order, true );
+		$y = array_search( $b->slug, $order, true );
+		$x = false === $x ? 99 : $x;
+		$y = false === $y ? 99 : $y;
+		return $x === $y ? strcmp( $a->name, $b->name ) : $x - $y;
+	} );
+	return $cats;
+}
+
 /** Category nav for the header when no menu is assigned: parents with their children. */
 function bytebee_nav_fallback() {
-	$skip = (int) get_option( 'default_category' );
 	echo '<ul>';
-	foreach ( get_categories( array( 'parent' => 0, 'hide_empty' => false, 'exclude' => $skip ) ) as $c ) {
+	foreach ( bytebee_top_categories() as $c ) {
 		$kids = get_categories( array( 'parent' => $c->term_id, 'hide_empty' => false ) );
 		printf( '<li class="%s"><a href="%s">%s</a>', $kids ? 'has-kids' : '', esc_url( get_category_link( $c ) ), esc_html( $c->name ) );
 		if ( $kids ) {

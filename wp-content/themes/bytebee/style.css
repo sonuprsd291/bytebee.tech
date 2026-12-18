@@ -132,6 +132,16 @@ h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.025em;line-height:1.08;m
 .lead h2{font-size:clamp(1.8rem,3.6vw,3.1rem);line-height:1.02;letter-spacing:-.035em;margin:12px 0 12px;max-width:22ch;text-wrap:balance}
 .lead p{color:#d4d4d8;max-width:60ch;margin:0 0 14px;font-size:1.02rem}
 .lead .badge{position:absolute;top:18px;left:18px;background:var(--bee);color:var(--on-bee);font:700 .72rem/1 var(--text);letter-spacing:.1em;text-transform:uppercase;padding:8px 12px;border-radius:999px}
+@media (max-width:700px){
+  .lead{min-height:0;display:flex;flex-direction:column;background:none;overflow:visible}
+  .lead img{position:relative;aspect-ratio:16/10;height:auto;border-radius:var(--r);z-index:0}
+  .lead::after{display:none}
+  .lead-body{position:static;padding:18px 0 0}
+  .lead h2{font-size:clamp(1.6rem,7vw,2rem);margin:10px 0}
+  .lead p{display:none}
+  .li{grid-template-columns:auto 1fr 76px;gap:12px}
+  .li .n{font-size:1.5rem}
+}
 .latest-list{display:flex;flex-direction:column}
 .latest-list h3.label{font:700 .78rem/1 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--bee);margin-bottom:6px;display:flex;align-items:center;gap:10px}
 .latest-list h3.label::after{content:"";flex:1;height:1px;background:var(--night-line)}
@@ -178,7 +188,7 @@ h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.025em;line-height:1.08;m
 
 /* ---------- picks (amber band) ---------- */
 .picks{background:var(--bee);color:var(--on-bee);position:relative;overflow:hidden}
-.picks::before{content:"";position:absolute;inset:0;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50V18L28 2l28 16v32L28 66zm0 32L0 82' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E");background-size:56px 98px;pointer-events:none}
+.picks::before{content:"";position:absolute;inset:0;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50V18L28 2l28 16v32L28 66zm0 32L0 82' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E");background-size:56px 98px;pointer-events:none}
 .picks .sec-head{border-color:var(--on-bee)}
 .picks .lede{max-width:56ch;margin:-12px 0 26px;font-size:1.02rem}
 .rail{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
