@@ -1,14 +1,12 @@
 <?php get_header(); ?>
-<div class="wrap page-content">
-	<header class="archive-head">
-		<span class="eyebrow">404</span>
-		<h1><?php esc_html_e( 'That page has wandered off', 'bytebee' ); ?></h1>
-		<p><?php esc_html_e( 'Try a search, or head back to the latest stories.', 'bytebee' ); ?></p>
-	</header>
-	<div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+<header class="on-dark arch-head" style="padding-block:clamp(56px,10vw,120px)">
+	<div class="wrap enter">
+		<span class="kicker">404</span>
+		<h1><?php esc_html_e( 'This page buzzed off', 'bytebee' ); ?></h1>
+		<p><?php esc_html_e( 'The link may be old or mistyped. Search for what you wanted, or start from the latest stories.', 'bytebee' ); ?></p>
 		<?php get_search_form(); ?>
-		<a class="btn" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Back to home', 'bytebee' ); ?></a>
+		<p style="margin-top:20px"><a class="btn btn-bee" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Go to the homepage', 'bytebee' ); ?></a></p>
 	</div>
-</div>
+</header>
 <?php
 get_footer();

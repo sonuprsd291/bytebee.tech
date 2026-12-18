@@ -3,10 +3,10 @@ get_header();
 while ( have_posts() ) :
 	the_post();
 	?>
-	<article <?php post_class( 'page-content' ); ?>>
-		<header class="article-head wrap"><h1><?php the_title(); ?></h1></header>
-		<div class="prose wrap"><?php the_content(); ?></div>
-	</article>
+	<header class="on-dark arch-head">
+		<div class="wrap enter"><span class="kicker"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></span><h1><?php the_title(); ?></h1></div>
+	</header>
+	<div class="wrap"><div class="page-body prose"><?php the_content(); ?></div></div>
 	<?php
 endwhile;
 get_footer();
