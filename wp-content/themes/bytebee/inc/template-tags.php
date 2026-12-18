@@ -114,7 +114,7 @@ function bytebee_nav_fallback() {
 function bytebee_social_links() {
 	$out = '';
 	foreach ( array( 'youtube' => 'YouTube', 'instagram' => 'Instagram', 'x' => 'X', 'facebook' => 'Facebook' ) as $key => $label ) {
-		$url = get_theme_mod( 'bytebee_social_' . $key );
+		$url = bytebee_social_url( $key );
 		if ( $url ) {
 			$out .= sprintf( '<a href="%s" rel="noopener me" target="_blank" aria-label="%s">%s</a>', esc_url( $url ), esc_attr( $label ), bytebee_icon( $key ) );
 		}
@@ -169,3 +169,22 @@ add_filter( 'the_content', function ( $html ) {
 		return '<h2' . $attrs . '>' . $m[2] . '</h2>';
 	}, $html );
 }, 20 );
+
+/** Follow prompt: Instagram and YouTube buttons, whichever have URLs. */
+function bytebee_follow_buttons() {
+	$out = '';
+	$yt  = bytebee_social_url( 'youtube' );
+	$ig  = bytebee_social_url( 'instagram' );
+	if ( $yt ) {
+		$out .= sprintf( '<a class="btn btn-yt" href="%s" target="_blank" rel="noopener me">%s %s</a>', esc_url( $yt ), bytebee_icon( 'youtube' ), esc_html__( 'Subscribe on YouTube', 'bytebee' ) );
+	}
+	if ( $ig ) {
+		$out .= sprintf( '<a class="btn btn-ig" href="%s" target="_blank" rel="noopener me">%s %s</a>', esc_url( $ig ), bytebee_icon( 'instagram' ), esc_html__( 'Follow on Instagram', 'bytebee' ) );
+	}
+	return $out;
+}
+
+function bytebee_handle() {
+	$ig = bytebee_social_url( 'instagram' );
+	return $ig && preg_match( '#instagram\.com/([^/?]+)#', $ig, $m ) ? '@' . $m[1] : '@bytebee.tech';
+}

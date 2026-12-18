@@ -104,6 +104,21 @@ if ( $gadgets ) :
 	</section>
 <?php endif; ?>
 
+<?php $follow = bytebee_follow_buttons(); if ( $follow ) : ?>
+	<section class="section" style="padding-bottom:0">
+		<div class="wrap">
+			<div class="follow">
+				<div>
+					<span class="kicker"><?php echo esc_html( bytebee_handle() ); ?></span>
+					<h2><?php esc_html_e( 'Watch the gadgets in action', 'bytebee' ); ?></h2>
+					<p><?php esc_html_e( 'Unboxings, quick reviews and deal alerts every week. Follow ByteBee on YouTube and Instagram so you never miss a drop.', 'bytebee' ); ?></p>
+				</div>
+				<div class="actions"><?php echo $follow; // phpcs:ignore ?></div>
+			</div>
+		</div>
+	</section>
+<?php endif; ?>
+
 <section class="section">
 	<div class="wrap">
 		<div class="sec-head"><h2><span class="hex" aria-hidden="true"></span><?php esc_html_e( 'Explore topics', 'bytebee' ); ?></h2></div>
@@ -128,19 +143,7 @@ if ( $gadgets ) :
 	</div>
 </section>
 
-<?php $social = bytebee_social_links(); if ( $social ) : ?>
-	<section class="section" style="padding-top:0">
-		<div class="wrap">
-			<div class="follow">
-				<div>
-					<h2><?php esc_html_e( 'Get ByteBee in your feed', 'bytebee' ); ?></h2>
-					<p><?php esc_html_e( 'Unboxings, deal alerts and quick tips, posted where you already scroll.', 'bytebee' ); ?></p>
-				</div>
-				<div class="actions socials" style="margin:0"><?php echo $social; // phpcs:ignore ?></div>
-			</div>
-		</div>
-	</section>
-<?php endif; ?>
+
 
 <?php
 get_footer();

@@ -59,6 +59,16 @@ while ( have_posts() ) :
 			<div>
 				<div class="prose"><?php echo $content; // phpcs:ignore -- filtered post content. ?></div>
 
+				<?php $follow = bytebee_follow_buttons(); if ( $follow ) : ?>
+					<aside class="follow-box">
+						<div>
+							<strong><?php esc_html_e( 'Liked this? See it on video.', 'bytebee' ); ?></strong>
+							<p><?php printf( esc_html__( 'Follow %s for unboxings, quick tips and deal alerts.', 'bytebee' ), esc_html( bytebee_handle() ) ); ?></p>
+						</div>
+						<div class="actions"><?php echo $follow; // phpcs:ignore ?></div>
+					</aside>
+				<?php endif; ?>
+
 				<footer class="a-foot">
 					<div class="tags"><?php the_tags( '', '' ); ?></div>
 					<div class="share">

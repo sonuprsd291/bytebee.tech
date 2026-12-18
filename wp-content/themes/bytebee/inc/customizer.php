@@ -10,7 +10,7 @@ add_action( 'customize_register', function ( $wp_customize ) {
 		'bytebee_hero_text'     => array( __( 'Homepage intro', 'bytebee' ), 'Gadget news, honest reviews and the best deals, explained without the jargon.', 'sanitize_text_field' ),
 		'bytebee_footer_about'  => array( __( 'Footer about text', 'bytebee' ), 'ByteBee covers gadgets, apps and the tech you actually use, with reviews and deals picked for Indian buyers.', 'sanitize_text_field' ),
 		'bytebee_social_youtube'   => array( 'YouTube URL', '', 'esc_url_raw' ),
-		'bytebee_social_instagram' => array( 'Instagram URL', '', 'esc_url_raw' ),
+		'bytebee_social_instagram' => array( 'Instagram URL', 'https://www.instagram.com/bytebee.tech/', 'esc_url_raw' ),
 		'bytebee_social_x'         => array( 'X URL', '', 'esc_url_raw' ),
 		'bytebee_social_facebook'  => array( 'Facebook URL', '', 'esc_url_raw' ),
 	);
@@ -23,4 +23,10 @@ add_action( 'customize_register', function ( $wp_customize ) {
 function bytebee_mod( $id, $default ) {
 	$v = get_theme_mod( $id, $default );
 	return '' === $v ? $default : $v;
+}
+
+/** A social profile URL from the Customizer (Instagram defaults to @bytebee.tech). */
+function bytebee_social_url( $key ) {
+	$defaults = array( 'instagram' => 'https://www.instagram.com/bytebee.tech/' );
+	return get_theme_mod( 'bytebee_social_' . $key, isset( $defaults[ $key ] ) ? $defaults[ $key ] : '' );
 }

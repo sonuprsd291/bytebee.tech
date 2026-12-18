@@ -13,6 +13,12 @@ $gadgets = require get_template_directory() . '/inc/gadgets.php';
 <section class="section">
 	<div class="wrap">
 		<div class="gadget-grid"><?php bytebee_gadget_cards( $gadgets ); ?></div>
+		<?php $follow = bytebee_follow_buttons(); if ( $follow ) : ?>
+			<aside class="follow-box" style="margin-top:40px">
+				<div><strong><?php esc_html_e( 'See these gadgets in action', 'bytebee' ); ?></strong><p><?php printf( esc_html__( 'We test new finds on camera every week. Follow %s.', 'bytebee' ), esc_html( bytebee_handle() ) ); ?></p></div>
+				<div class="actions"><?php echo $follow; // phpcs:ignore ?></div>
+			</aside>
+		<?php endif; ?>
 		<p class="disclosure"><?php esc_html_e( 'Some of these are affiliate links. If you buy through them we may earn a small commission, at no extra cost to you.', 'bytebee' ); ?></p>
 	</div>
 </section>
