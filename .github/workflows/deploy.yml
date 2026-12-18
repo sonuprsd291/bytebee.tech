@@ -1,0 +1,48 @@
+name: Deploy to Hostinger (FTP)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'wp-content/themes/bytebee/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Upload theme to wp-content/themes/bytebee
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          # Only the theme folder is deployed. The FTP account is rooted at
+          # public_html (the WordPress root), so WordPress core, plugins and
+          # uploads are never touched.
+          local-dir: ./wp-content/themes/bytebee/
+          server-dir: ./wp-content/themes/bytebee/
+          # Only files this action uploaded before are ever deleted; never wipe the server.
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/node_modules/**
+            **/README.md
+            .editorconfig
+            .DS_Store
