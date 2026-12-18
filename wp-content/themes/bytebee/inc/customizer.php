@@ -14,6 +14,8 @@ add_action( 'customize_register', function ( $wp_customize ) {
 		'bytebee_social_x'         => array( 'X URL', '', 'esc_url_raw' ),
 		'bytebee_social_facebook'  => array( 'Facebook URL', '', 'esc_url_raw' ),
 	);
+	$fields['bytebee_app_name'] = array( 'App name (promo)', 'Mochi Party', 'sanitize_text_field' );
+	$fields['bytebee_app_url']  = array( 'App page URL (promo, leave empty to hide)', 'https://joyzo.bytebee.tech/', 'esc_url_raw' );
 	$fields['bytebee_youtube_channel_id'] = array( 'YouTube channel ID (for latest videos)', 'UCsrYg_2zOlteaprRl6xOa8A', 'sanitize_text_field' );
 	foreach ( $fields as $id => $f ) {
 		$wp_customize->add_setting( $id, array( 'default' => $f[1], 'sanitize_callback' => $f[2], 'transport' => 'refresh' ) );

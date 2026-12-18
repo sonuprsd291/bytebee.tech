@@ -261,6 +261,9 @@ h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.025em;line-height:1.08;m
 .ig-reel{position:relative;aspect-ratio:9/16;border-radius:var(--r);overflow:hidden;background:#fff}
 .ig-reel iframe{position:absolute;inset:0;width:100%;height:calc(100% + 60px);border:0}
 
+.topbar .try-apps{display:inline-flex;align-items:center;gap:6px;min-height:36px;font-weight:700;color:var(--bee)!important}
+.topbar .try-apps:hover{text-decoration:underline}
+
 /* ---------- archive ---------- */
 .arch-head{padding-block:clamp(36px,6vw,72px) clamp(28px,4vw,44px)}
 .arch-head h1{font-size:clamp(2.6rem,7vw,5.4rem);letter-spacing:-.05em;line-height:.95;margin:14px 0 14px}

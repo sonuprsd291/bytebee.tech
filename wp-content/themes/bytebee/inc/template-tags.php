@@ -188,3 +188,15 @@ function bytebee_handle() {
 	$ig = bytebee_social_url( 'instagram' );
 	return $ig && preg_match( '#instagram\.com/([^/?]+)#', $ig, $m ) ? '@' . $m[1] : '@bytebee.tech';
 }
+
+/** ByteBee's own app (Mochi Party at joyzo.bytebee.tech). Returns null when no URL is set. */
+function bytebee_app() {
+	$url = get_theme_mod( 'bytebee_app_url', 'https://joyzo.bytebee.tech/' );
+	if ( ! $url ) {
+		return null;
+	}
+	return array(
+		'name' => bytebee_mod( 'bytebee_app_name', 'Mochi Party' ),
+		'url'  => $url,
+	);
+}

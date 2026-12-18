@@ -29,6 +29,10 @@
 						printf( '<li><a href="%s">%s</a></li>', esc_url( get_permalink( $p ) ), esc_html( $label ? $label : get_the_title( $p ) ) );
 					}
 				}
+				$app = bytebee_app();
+				if ( $app ) {
+					printf( '<li><a href="%s" target="_blank" rel="noopener">%s</a></li>', esc_url( $app['url'] ), esc_html( sprintf( __( 'Try our apps: %s', 'bytebee' ), $app['name'] ) ) );
+				}
 				echo '</ul>';
 			}
 			?>
