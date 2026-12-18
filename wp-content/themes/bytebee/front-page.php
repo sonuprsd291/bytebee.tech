@@ -104,20 +104,7 @@ if ( $gadgets ) :
 	</section>
 <?php endif; ?>
 
-<?php $follow = bytebee_follow_buttons(); if ( $follow ) : ?>
-	<section class="section" style="padding-bottom:0">
-		<div class="wrap">
-			<div class="follow">
-				<div>
-					<span class="kicker"><?php echo esc_html( bytebee_handle() ); ?></span>
-					<h2><?php esc_html_e( 'Watch the gadgets in action', 'bytebee' ); ?></h2>
-					<p><?php esc_html_e( 'Unboxings, quick reviews and deal alerts every week. Follow ByteBee on YouTube and Instagram so you never miss a drop.', 'bytebee' ); ?></p>
-				</div>
-				<div class="actions"><?php echo $follow; // phpcs:ignore ?></div>
-			</div>
-		</div>
-	</section>
-<?php endif; ?>
+<?php bytebee_social_glimpse(); ?>
 
 <section class="section">
 	<div class="wrap">

@@ -14,10 +14,13 @@ add_action( 'customize_register', function ( $wp_customize ) {
 		'bytebee_social_x'         => array( 'X URL', '', 'esc_url_raw' ),
 		'bytebee_social_facebook'  => array( 'Facebook URL', '', 'esc_url_raw' ),
 	);
+	$fields['bytebee_youtube_channel_id'] = array( 'YouTube channel ID (for latest videos)', 'UCsrYg_2zOlteaprRl6xOa8A', 'sanitize_text_field' );
 	foreach ( $fields as $id => $f ) {
 		$wp_customize->add_setting( $id, array( 'default' => $f[1], 'sanitize_callback' => $f[2], 'transport' => 'refresh' ) );
 		$wp_customize->add_control( $id, array( 'label' => $f[0], 'section' => 'bytebee', 'type' => 'esc_url_raw' === $f[2] ? 'url' : 'text' ) );
 	}
+	$wp_customize->add_setting( 'bytebee_instagram_posts', array( 'default' => "https://www.instagram.com/reel/DfEe5juhWWf/\nhttps://www.instagram.com/reel/DeY-Pk5hBJJ/\nhttps://www.instagram.com/reel/DeJaohlB6St/\nhttps://www.instagram.com/reel/Dd6OS_9hNBw/", 'sanitize_callback' => 'sanitize_textarea_field' ) );
+	$wp_customize->add_control( 'bytebee_instagram_posts', array( 'label' => __( 'Instagram reels to show (one link per line, up to 4)', 'bytebee' ), 'section' => 'bytebee', 'type' => 'textarea' ) );
 } );
 
 function bytebee_mod( $id, $default ) {
