@@ -92,7 +92,7 @@ function bytebee_social_glimpse() {
 				<div class="glimpse-head"><h3><?php esc_html_e( 'Latest videos', 'bytebee' ); ?></h3><?php if ( $yt_url ) : ?><a class="link-arrow" href="<?php echo esc_url( $yt_url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'All videos', 'bytebee' ); ?> <?php echo bytebee_icon( 'arrow' ); // phpcs:ignore ?></a><?php endif; ?></div>
 				<div class="yt-grid">
 					<?php
-					foreach ( array_slice( $long, 0, 4 ) as $i => $v ) {
+					foreach ( array_slice( $long, 0, 5 ) as $i => $v ) {
 						bytebee_video_card( $v, 0 === $i ? 'yt--lead' : '' );
 					}
 					?>
