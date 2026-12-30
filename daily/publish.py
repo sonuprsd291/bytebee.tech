@@ -98,6 +98,46 @@ def load(folder):
     if not head['image'].startswith('https://'): need(os.path.exists(f"{folder}/{head['image']}"), 'image file is missing')
     return head, blocks, err
 
+def hooked(clean_id, slug, hook):
+    """Add the hook text to a picture in the media library. Returns the finished JPEG and the clean picture's details."""
+    from PIL import Image
+    import hook as H
+    m = call(f'media/{clean_id}?context=edit'); s, raw = get(urllib.parse.quote(m['source_url'], safe=':/%')); assert s == 200, f'{slug}: the picture answers {s}'
+    im = H.compose(Image.open(io.BytesIO(raw)), hook); o = io.BytesIO(); im.save(o, 'JPEG', quality=90, optimize=True, progressive=True)
+    return im, o.getvalue(), m
+
+def add_hook(post, clean_id, slug, hook):
+    """Give a post the hook version as its featured image and remember the clean one for the lead story and small thumbnails."""
+    _, raw, m = hooked(clean_id, slug, hook); n = call('media', raw=raw, name=f'{slug}-hook.jpg')
+    call(f"media/{n['id']}", {'alt_text': m['alt_text'], 'caption': m['caption'].get('raw', ''), 'title': m['title'].get('raw', '')})
+    p = call(f'posts/{post}', {'featured_media': n['id'], 'meta': {'bytebee_clean_image': str(clean_id)}})
+    assert p['featured_media'] == n['id'], f'{slug}: featured image did not stick'
+    if p['meta'].get('bytebee_clean_image') != str(clean_id): note('warning', f'{slug}: the clean picture was not remembered')
+
+def hooks(folder):
+    """hooks.txt has "slug: LINE|LINE" rows for live posts. With "preview" as its first line nothing changes:
+    a contact sheet comes back encrypted, since this repository is public."""
+    rows = [l.strip() for l in open(f'{folder}/hooks.txt', encoding='utf8') if l.strip()]; preview = rows[0] == 'preview'; tiles = []; done = []
+    for l in rows[preview:]:
+        slug, hook = l.split(': ', 1)
+        try:
+            r = call(f'posts?slug={slug}&status=publish,future&context=edit'); assert r, 'no such post'
+            clean = int(r[0]['meta'].get('bytebee_clean_image') or r[0]['featured_media']); assert clean, 'no picture'
+            if preview: tiles.append(hooked(clean, slug, hook)[0].crop((128, 0, 1472, 840)).resize((480, 300)))
+            else: add_hook(r[0]['id'], clean, slug, hook)
+            done.append(slug)
+        except Exception as e: note('error', f'{slug}: {type(e).__name__} {e}'); 
+    if tiles:
+        from PIL import Image
+        import subprocess
+        c = Image.new('RGB', (1460, 310 * ((len(tiles) + 2) // 3)))
+        for i, t in enumerate(tiles): c.paste(t, (i % 3 * 490, i // 3 * 310))
+        o = io.BytesIO(); c.save(o, 'JPEG', quality=72)
+        e = base64.b64encode(subprocess.run(['openssl', 'smime', '-encrypt', '-binary', '-aes256', '-outform', 'DER', 'daily/search/reader.pem'], input=o.getvalue(), stdout=subprocess.PIPE, check=True).stdout).decode()
+        k = 60000; parts = [e[i:i + k] for i in range(0, len(e), k)]
+        for i, x in enumerate(parts, 1): print(f'::notice title=sheet {i}/{len(parts)}::{x}', flush=True)
+    else: note('notice', f"hook text added to {len(done)}: {', '.join(done)}"); assert healthy(), 'the homepage looks broken'
+
 def upload(src, folder, slug, alt, caption, n=0):
     from PIL import Image
     if src.startswith('https://'):
@@ -140,6 +180,7 @@ def golive(folder):
 
 def send(folder):
     if os.path.exists(f'{folder}/golive.txt'): return golive(folder)
+    if os.path.exists(f'{folder}/hooks.txt'): return hooks(folder)
     if os.path.exists(f'{folder}/retag.txt'): return retag(folder)
     head, blocks, err = load(folder)
     slug = head.get('slug', folder); old = None
@@ -186,7 +227,7 @@ def send(folder):
 if __name__ == '__main__':
     a = sys.argv[1:]; check = '--check' in a; bad = 0
     for f in [x for x in a if not x.startswith('--')]:
-        if not os.path.exists(f'{f}/article.html') and (check or not (os.path.exists(f'{f}/retag.txt') or os.path.exists(f'{f}/golive.txt'))): continue
+        if not os.path.exists(f'{f}/article.html') and (check or not any(os.path.exists(f'{f}/{x}.txt') for x in ('retag', 'golive', 'hooks'))): continue
         try:
             if check:
                 h, b, e = load(f); print('BAD ' if e else 'ok  ', f, e); bad += bool(e)
