@@ -46,16 +46,16 @@ $shown = wp_list_pluck( $top->posts, 'ID' );
 </section>
 
 <?php
-$more = new WP_Query( array( 'posts_per_page' => 6, 'post__not_in' => $shown, 'no_found_rows' => true, 'ignore_sticky_posts' => true ) );
-if ( $more->have_posts() ) :
+$stories = new WP_Query( array( 'posts_per_page' => 6, 'post__not_in' => $shown, 'no_found_rows' => true, 'ignore_sticky_posts' => true ) );
+if ( $stories->have_posts() ) :
 	?>
 	<section class="section">
 		<div class="wrap">
 			<div class="sec-head"><h2><span class="hex" aria-hidden="true"></span><?php esc_html_e( 'More stories', 'bytebee' ); ?></h2></div>
 			<div class="grid grid-3">
 				<?php
-				while ( $more->have_posts() ) {
-					$more->the_post();
+				while ( $stories->have_posts() ) {
+					$stories->the_post();
 					get_template_part( 'template-parts/card' );
 				}
 				wp_reset_postdata();
