@@ -18,3 +18,20 @@
 | 2027-01-12 | why-phone-prices-are-increasing (802) | evergreen | scheduled 10:00 IST |
 | 2027-01-13 | best-phones-under-15000 (805) | evergreen | scheduled 10:00 IST |
 | 30 Dec | [USB device not recognized](https://bytebee.tech/if-your-usb-device-keeps-disconnecting-isolate-the-port-before-you-buy-a-replacement/) | refresh from Search Console data | live |
+| 30 Dec | [ces-2027-dates-india-time-what-to-expect](https://bytebee.tech/ces-2027-dates-india-time-what-to-expect/) | news | live |
+| 30 Dec | [chatgpt-vs-gemini-india](https://bytebee.tech/chatgpt-vs-gemini-india/) | evergreen | live |
+| 30 Dec | [google-gemini-breach-code-copied](https://bytebee.tech/google-gemini-breach-code-copied/) | news | live |
+| 30 Dec | [gta-6-update-leak-graphics-settings](https://bytebee.tech/gta-6-update-leak-graphics-settings/) | news | live |
+| 30 Dec | [ios-27-3-1-cert-in-iphone-warning](https://bytebee.tech/ios-27-3-1-cert-in-iphone-warning/) | news | live |
+| 30 Dec | [iphone-call-recording](https://bytebee.tech/iphone-call-recording/) | evergreen | live |
+| 30 Dec | [how-to-check-iphone-is-original](https://bytebee.tech/how-to-check-iphone-is-original/) | evergreen | live |
+| 30 Dec | [how-to-turn-off-meta-ai-in-whatsapp](https://bytebee.tech/how-to-turn-off-meta-ai-in-whatsapp/) | evergreen | live |
+| 30 Dec | [opinion-stop-buying-4gb-ram-phones](https://bytebee.tech/opinion-stop-buying-4gb-ram-phones/) | opinion | live |
+| 30 Dec | [opinion-ai-phone-not-worth-extra](https://bytebee.tech/opinion-ai-phone-not-worth-extra/) | opinion | live |
+| 30 Dec | [opinion-you-dont-need-a-gaming-phone](https://bytebee.tech/opinion-you-dont-need-a-gaming-phone/) | opinion | live |
+| 30 Dec | [pen-drive-not-detected](https://bytebee.tech/pen-drive-not-detected/) | evergreen | live |
+| 30 Dec | [how-to-reduce-ping](https://bytebee.tech/how-to-reduce-ping/) | evergreen | live |
+| 30 Dec | [whatsapp-sim-binding-rule](https://bytebee.tech/whatsapp-sim-binding-rule/) | news | live |
+| 30 Dec | [wifi-connected-but-no-internet](https://bytebee.tech/wifi-connected-but-no-internet/) | evergreen | live |
+| 30 Dec | [windows-11-requirements](https://bytebee.tech/windows-11-requirements/) | evergreen | live |
+| 30 Dec | [kb5135566-error-0x800f081f-fix](https://bytebee.tech/kb5135566-error-0x800f081f-fix/) | news | live |

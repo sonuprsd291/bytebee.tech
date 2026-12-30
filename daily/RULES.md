@@ -58,3 +58,7 @@ ByteBee (bytebee.tech) is a gadget-news site for readers in India. Two streams:
 Create `daily/posts/<date>-<slug>/article.html` (format in `publish.py`) with its image, run `python3 daily/publish.py --check daily/posts/<folder>`, commit to `main` and push. The "Publish articles" workflow does the rest and returns the post to draft if the page or homepage breaks. Read the result from the run's annotations:
 `gh api repos/sonuprsd291/bytebee.tech/commits/<sha>/check-runs` then `.../check-runs/<id>/annotations`.
 Then fetch the live page once yourself. If GitHub Actions is down, run the same script from the owner's Mac.
+
+## Change the topics of a live post
+
+Put a `retag.txt` in a new post folder, one line per post: `slug: 13,19`. Nothing else in the post changes.
