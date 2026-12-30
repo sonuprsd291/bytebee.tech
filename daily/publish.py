@@ -146,6 +146,8 @@ def hooks(folder):
         subprocess.run(['openssl', 'smime', '-encrypt', '-binary', '-aes256', '-outform', 'DER', '-out', '/tmp/sheet.bin', 'daily/search/reader.pem'], input=o.getvalue(), check=True)
         open('/tmp/sheet.b64', 'w').write(base64.b64encode(open('/tmp/sheet.bin', 'rb').read()).decode())
     else: note('notice', f"hook text added to {len(done)}: {', '.join(done)}"); assert healthy(), 'the homepage looks broken'
+    h = get(f'{SITE}/?check={time.time_ns()}')[1].decode('utf8', 'replace').split('class="section"')[0]
+    note('notice', 'top of the homepage uses: ' + ', '.join(x.rsplit('/', 1)[1] for x in re.findall(r'<img[^>]+?src="([^"]+uploads[^"]+)', h)))
 
 def upload(src, folder, slug, alt, caption, n=0):
     from PIL import Image
