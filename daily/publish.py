@@ -120,7 +120,17 @@ def healthy():
         out.append(s == 200 and '</html>' in h and 'critical error' not in h.lower() and not re.search(r'(Fatal error|Warning|Parse error)</b>:', h))
     return all(out)
 
+def retag(folder):
+    """A folder with retag.txt ("slug: 12,17" on each line) only changes the topics of live posts."""
+    for line in open(f'{folder}/retag.txt'):
+        if not line.strip(): continue
+        slug, cats = (x.strip() for x in line.split(':')); ids = [int(c) for c in cats.split(',')]
+        assert set(ids) <= CATS, f'{slug}: unknown category'
+        r = call(f'posts?slug={slug}&status=publish,future&context=edit'); assert r, f'{slug}: no such post'
+        p = call(f"posts/{r[0]['id']}", {'categories': ids}); note('notice', f"{slug} topics={p['categories']}")
+
 def send(folder):
+    if os.path.exists(f'{folder}/retag.txt'): return retag(folder)
     head, blocks, err = load(folder)
     slug = head.get('slug', folder); old = None
     if err: raise SystemExit(f'{slug}: ' + '; '.join(err))
@@ -166,7 +176,7 @@ def send(folder):
 if __name__ == '__main__':
     a = sys.argv[1:]; check = '--check' in a; bad = 0
     for f in [x for x in a if not x.startswith('--')]:
-        if not os.path.exists(f'{f}/article.html'): continue
+        if not os.path.exists(f'{f}/article.html') and (check or not os.path.exists(f'{f}/retag.txt')): continue
         try:
             if check:
                 h, b, e = load(f); print('BAD ' if e else 'ok  ', f, e); bad += bool(e)
