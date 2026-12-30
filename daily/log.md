@@ -35,3 +35,4 @@
 | 30 Dec | [wifi-connected-but-no-internet](https://bytebee.tech/wifi-connected-but-no-internet/) | evergreen | live |
 | 30 Dec | [windows-11-requirements](https://bytebee.tech/windows-11-requirements/) | evergreen | live |
 | 30 Dec | [kb5135566-error-0x800f081f-fix](https://bytebee.tech/kb5135566-error-0x800f081f-fix/) | news | live |
+| 30 Dec | [new-phone-rules-1-january-2027](https://bytebee.tech/new-phone-rules-1-january-2027/) | news | live |
