@@ -1,0 +1,22 @@
+name: Search Console report
+
+# Runs when daily/search/request.txt changes on main. The output is encrypted, because this repository is public.
+on:
+  push:
+    branches: [main]
+    paths: ['daily/search/request.txt']
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Read Search Console through Site Kit
+        env:
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+        run: python3 daily/search/report.py
