@@ -132,13 +132,9 @@ def hooks(folder):
         import subprocess
         c = Image.new('RGB', (1220, 260 * ((len(tiles) + 2) // 3)))
         for i, t in enumerate(tiles): c.paste(t, (i % 3 * 410, i // 3 * 260))
-        o = io.BytesIO(); c.save(o, 'WEBP', quality=70)
-        for q in (55, 42, 30, 20, 10):   # ten notes of 4,096 characters is all GitHub keeps
-            if len(o.getvalue()) < 26000: break
-            o = io.BytesIO(); c.save(o, 'WEBP', quality=q)
-        e = base64.b64encode(subprocess.run(['openssl', 'smime', '-encrypt', '-binary', '-aes256', '-outform', 'DER', 'daily/search/reader.pem'], input=o.getvalue(), stdout=subprocess.PIPE, check=True).stdout).decode()
-        k = 4096; parts = [e[i:i + k] for i in range(0, len(e), k)]
-        for i, x in enumerate(parts, 1): print(f'::notice title=sheet {i}/{len(parts)}::{x}', flush=True)
+        o = io.BytesIO(); c.save(o, 'JPEG', quality=85)
+        subprocess.run(['openssl', 'smime', '-encrypt', '-binary', '-aes256', '-outform', 'DER', '-out', '/tmp/sheet.bin', 'daily/search/reader.pem'], input=o.getvalue(), check=True)
+        note('notice', f'preview of {len(done)} ready')
     else: note('notice', f"hook text added to {len(done)}: {', '.join(done)}"); assert healthy(), 'the homepage looks broken'
 
 def upload(src, folder, slug, alt, caption, n=0):

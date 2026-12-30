@@ -10,7 +10,7 @@ define( 'BYTEBEE_INDEXNOW_KEY', 'b731662158df521997e68b1ef4edf91e' );
 
 /* ---- Search fields a post can carry, editable through the REST API. ---- */
 add_action( 'init', function () {
-	foreach ( array( 'bytebee_seo_title', 'bytebee_meta_description', 'bytebee_focus_keyword' ) as $key ) {
+	foreach ( array( 'bytebee_seo_title', 'bytebee_meta_description', 'bytebee_focus_keyword', 'bytebee_clean_image' ) as $key ) {
 		register_post_meta( 'post', $key, array(
 			'type'              => 'string',
 			'single'            => true,

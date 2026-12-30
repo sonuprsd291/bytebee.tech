@@ -85,3 +85,10 @@ add_action( 'pre_get_posts', function ( $q ) {
 		$q->set( 'posts_per_page', 12 );
 	}
 } );
+
+/* The featured image without its hook text, for places where the text would sit under a title or be cut off. */
+function bytebee_clean_thumbnail( $size, $attr = array() ) {
+	$clean = (int) get_post_meta( get_the_ID(), 'bytebee_clean_image', true );
+	$image = $clean ? wp_get_attachment_image( $clean, $size, false, $attr ) : '';
+	return $image ? $image : get_the_post_thumbnail( null, $size, $attr );
+}

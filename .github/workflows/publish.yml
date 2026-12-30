@@ -32,3 +32,11 @@ jobs:
         run: |
           git diff --name-only --diff-filter=AM "$BEFORE" "$AFTER" -- daily/posts | cut -d/ -f1-3 | sort -u > /tmp/folders
           python3 daily/publish.py $(cat /tmp/folders)
+      # Encrypted, because this repository is public. Only written by a hooks.txt preview.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sheet
+          path: /tmp/sheet.bin
+          if-no-files-found: ignore
+          retention-days: 1
