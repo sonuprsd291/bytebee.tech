@@ -283,6 +283,7 @@ h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.025em;line-height:1.08;m
 /* ---------- article ---------- */
 .a-head{padding-block:clamp(36px,6vw,72px) 0}
 .a-head .inner{max-width:900px}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px 10px;font:600 .9rem/1.4 var(--text);color:#8f8f96}.crumbs a{color:var(--bee);padding-block:6px}.crumbs a:hover{text-decoration:underline}
 .a-head h1{font-size:clamp(2.1rem,5vw,3.9rem);line-height:1.02;letter-spacing:-.04em;margin:16px 0 18px;text-wrap:balance}
 .a-head .dek{font-size:clamp(1.08rem,1.6vw,1.3rem);color:#cfcfd4;margin:0 0 24px;max-width:62ch}
 .byline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:18px;border-top:1px solid var(--night-line);font-size:.9rem;color:#c3c3c8}

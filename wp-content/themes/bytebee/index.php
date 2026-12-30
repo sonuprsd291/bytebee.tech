@@ -10,7 +10,7 @@
 			<span class="kicker cat-<?php echo esc_attr( $c->slug ); ?>"><?php esc_html_e( 'Topic', 'bytebee' ); ?></span>
 			<h1><?php single_cat_title(); ?></h1>
 			<?php
-			$desc = category_description();
+			$desc = category_description() ? category_description() : ( function_exists( 'bytebee_topic_intro' ) ? bytebee_topic_intro( $c->slug ) : '' );
 			echo $desc ? '<p>' . wp_kses_post( wp_strip_all_tags( $desc ) ) . '</p>' : '<p>' . esc_html( sprintf( __( 'The latest %s news, reviews and explainers from ByteBee.', 'bytebee' ), single_cat_title( '', false ) ) ) . '</p>';
 			$kids = get_categories( array( 'parent' => $c->term_id, 'hide_empty' => false ) );
 			if ( $kids ) {

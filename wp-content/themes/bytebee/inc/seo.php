@@ -12,9 +12,11 @@ function bytebee_seo_plugin_active() {
 function bytebee_description() {
 	if ( is_singular() ) {
 		$post = get_queried_object();
-		$text = has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_strip_all_tags( strip_shortcodes( $post->post_content ) );
+		$meta = is_single() ? get_post_meta( $post->ID, 'bytebee_meta_description', true ) : '';
+		$text = $meta ? $meta : ( has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_strip_all_tags( strip_shortcodes( $post->post_content ) ) );
 	} elseif ( is_category() || is_tag() || is_tax() ) {
-		$text = term_description() ? term_description() : sprintf( 'Latest %s news, reviews and guides from %s.', single_term_title( '', false ), get_bloginfo( 'name' ) );
+		$intro = is_category() && function_exists( 'bytebee_topic_intro' ) ? bytebee_topic_intro( get_queried_object()->slug ) : '';
+		$text  = term_description() ? term_description() : ( $intro ? $intro : sprintf( 'Latest %s news, reviews and guides from %s.', single_term_title( '', false ), get_bloginfo( 'name' ) ) );
 	} else {
 		$text = get_bloginfo( 'description' ) ? get_bloginfo( 'description' ) : bytebee_mod( 'bytebee_hero_text', '' );
 	}
@@ -43,14 +45,14 @@ add_action( 'wp_head', function () {
 	if ( $desc ) {
 		printf( "<meta name=\"description\" content=\"%s\">\n", esc_attr( $desc ) );
 	}
-	if ( ( is_category() || is_tag() ) && $url && ! is_wp_error( $url ) ) {
+	if ( ( is_category() || is_tag() || is_front_page() ) && ! is_page() && ! is_paged() && $url && ! is_wp_error( $url ) ) {
 		printf( "<link rel=\"canonical\" href=\"%s\">\n", esc_url( $url ) );
 	}
 	$og = array(
 		'og:site_name'   => get_bloginfo( 'name' ),
 		'og:locale'      => get_locale(),
 		'og:type'        => is_single() ? 'article' : 'website',
-		'og:title'       => $title,
+		'og:title'       => is_single() ? wp_strip_all_tags( get_the_title() ) : $title,
 		'og:description' => $desc,
 		'og:url'         => is_wp_error( $url ) ? '' : $url,
 		'og:image'       => $image,
@@ -93,19 +95,37 @@ add_action( 'wp_head', function () {
 	);
 	if ( is_single() ) {
 		$article = array(
-			'@type'            => 'Article',
+			'@type'            => in_category( 'news' ) ? 'NewsArticle' : 'Article',
 			'headline'         => wp_strip_all_tags( get_the_title() ),
 			'description'      => $desc,
 			'datePublished'    => get_the_date( 'c' ),
 			'dateModified'     => get_the_modified_date( 'c' ),
 			'mainEntityOfPage' => get_permalink(),
-			'author'           => array( '@type' => 'Person', 'name' => get_the_author_meta( 'display_name', get_post_field( 'post_author' ) ) ),
+			'author'           => array( '@type' => 'Person', 'name' => get_the_author_meta( 'display_name', get_post_field( 'post_author' ) ), 'url' => get_author_posts_url( (int) get_post_field( 'post_author' ) ) ),
 			'publisher'        => array( '@id' => home_url( '/#org' ) ),
 		);
 		if ( $image ) {
-			$article['image'] = $image;
+			$article['image'] = array( get_the_post_thumbnail_url( null, 'full' ) ? get_the_post_thumbnail_url( null, 'full' ) : $image );
 		}
+		$section = bytebee_primary_category();
+		if ( $section ) {
+			$article['articleSection'] = $section->name;
+		}
+		$keyword = get_post_meta( get_the_ID(), 'bytebee_focus_keyword', true );
+		if ( $keyword ) {
+			$article['keywords'] = $keyword;
+		}
+		$article['inLanguage']          = str_replace( '_', '-', get_locale() );
+		$article['isAccessibleForFree'] = true;
 		$graph[] = $article;
+	}
+	$trail = function_exists( 'bytebee_breadcrumbs' ) ? bytebee_breadcrumbs() : array();
+	if ( $trail ) {
+		$items = array();
+		foreach ( $trail as $i => $crumb ) {
+			$items[] = array( '@type' => 'ListItem', 'position' => $i + 1, 'name' => html_entity_decode( $crumb[0], ENT_QUOTES | ENT_HTML5, 'UTF-8' ), 'item' => $crumb[1] );
+		}
+		$graph[] = array( '@type' => 'BreadcrumbList', 'itemListElement' => $items );
 	}
 	printf( "<script type=\"application/ld+json\">%s</script>\n", wp_json_encode( array( '@context' => 'https://schema.org', '@graph' => $graph ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) );
 }, 2 );

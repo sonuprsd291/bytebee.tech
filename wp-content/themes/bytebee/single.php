@@ -14,7 +14,7 @@ while ( have_posts() ) :
 		<header class="on-dark a-head">
 			<div class="wrap">
 				<div class="inner enter">
-					<?php echo bytebee_kicker(); // phpcs:ignore ?>
+					<?php echo function_exists( 'bytebee_breadcrumb_nav' ) ? bytebee_breadcrumb_nav() : bytebee_kicker(); // phpcs:ignore ?>
 					<h1><?php the_title(); ?></h1>
 					<?php if ( has_excerpt() ) : ?><p class="dek"><?php echo esc_html( get_the_excerpt() ); ?></p><?php endif; ?>
 					<div class="byline">
