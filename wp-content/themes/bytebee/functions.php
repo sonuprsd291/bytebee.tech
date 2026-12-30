@@ -10,6 +10,9 @@ define( 'BYTEBEE_VERSION', '2.0.0' );
 require get_template_directory() . '/inc/template-tags.php';
 require get_template_directory() . '/inc/seo.php';
 require get_template_directory() . '/inc/customizer.php';
+if ( is_readable( get_template_directory() . '/inc/affiliate.php' ) ) { // Uploads go file by file.
+	require get_template_directory() . '/inc/affiliate.php';
+}
 require get_template_directory() . '/inc/isolation.php';
 require get_template_directory() . '/inc/social-feed.php';
 

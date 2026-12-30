@@ -310,6 +310,9 @@ h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.025em;line-height:1.08;m
 .prose h2{font-size:1.75rem}.prose h3{font-size:1.35rem}
 .prose a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .prose a:hover{text-decoration-thickness:2px}
+.prose .aff-note{font:400 .9rem/1.5 var(--text);color:var(--muted);margin:0 0 18px}
+.prose .amz a{display:inline-flex;align-items:center;min-height:46px;padding:8px 22px;border-radius:999px;background:var(--bee);color:var(--on-bee);font:700 .95rem/1.3 var(--text);text-decoration:none}
+.prose .amz a:hover{background:var(--bee-deep)}
 .prose strong{font-weight:700}
 .prose img,.prose figure img{border-radius:12px}
 .prose figure{margin-inline:0}
