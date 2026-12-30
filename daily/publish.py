@@ -129,7 +129,17 @@ def retag(folder):
         r = call(f'posts?slug={slug}&status=publish,future&context=edit'); assert r, f'{slug}: no such post'
         p = call(f"posts/{r[0]['id']}", {'categories': ids}); note('notice', f"{slug} topics={p['categories']}")
 
+def golive(folder):
+    """A folder with golive.txt (one slug per line) publishes scheduled posts now."""
+    import datetime
+    for slug in open(f'{folder}/golive.txt').read().split():
+        r = call(f'posts?slug={slug}&status=publish,future&context=edit'); assert r, f'{slug}: no such post'
+        if r[0]['status'] == 'publish': note('notice', f'{slug} was already live'); continue
+        now = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30, seconds=-5)).strftime('%Y-%m-%dT%H:%M:%S')
+        p = call(f"posts/{r[0]['id']}", {'status': 'publish', 'date': now}); note('notice', f"{slug} {p['status']} {p['date']}")
+
 def send(folder):
+    if os.path.exists(f'{folder}/golive.txt'): return golive(folder)
     if os.path.exists(f'{folder}/retag.txt'): return retag(folder)
     head, blocks, err = load(folder)
     slug = head.get('slug', folder); old = None
@@ -176,7 +186,7 @@ def send(folder):
 if __name__ == '__main__':
     a = sys.argv[1:]; check = '--check' in a; bad = 0
     for f in [x for x in a if not x.startswith('--')]:
-        if not os.path.exists(f'{f}/article.html') and (check or not os.path.exists(f'{f}/retag.txt')): continue
+        if not os.path.exists(f'{f}/article.html') and (check or not (os.path.exists(f'{f}/retag.txt') or os.path.exists(f'{f}/golive.txt'))): continue
         try:
             if check:
                 h, b, e = load(f); print('BAD ' if e else 'ok  ', f, e); bad += bool(e)
