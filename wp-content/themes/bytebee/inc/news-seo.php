@@ -143,3 +143,14 @@ add_action( 'wp_after_insert_post', function ( $post_id, $item ) {
 		) ),
 	) );
 }, 10, 2 );
+
+/*
+ * Site Kit picks its user at `init`, before WordPress accepts application passwords, so a valid
+ * REST login reads as "not connected to Google". Accept the same login earlier, for two read-only
+ * Site Kit addresses only. WordPress still checks the password itself.
+ */
+add_filter( 'application_password_is_api_request', function ( $is_api ) {
+	$path   = isset( $_SERVER['REQUEST_URI'] ) ? strtok( (string) $_SERVER['REQUEST_URI'], '?' ) : '';
+	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? $_SERVER['REQUEST_METHOD'] : '';
+	return $is_api || ( 'GET' === $method && preg_match( '#^/wp-json/google-site-kit/v1/(modules/search-console/data/searchanalytics|core/user/data/authentication)/?$#', $path ) );
+} );
