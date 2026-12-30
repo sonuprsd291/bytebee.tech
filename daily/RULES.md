@@ -1,21 +1,36 @@
 # ByteBee daily publishing rules
 
-ByteBee (bytebee.tech) is a gadget-news site for readers in India. Two streams:
+ByteBee (bytebee.tech) is a gadget-news site for readers in India. The owner asked for **4 to 5 articles a day** (30 December 2026). Each day's articles are written that same day, not in bulk.
 
-1. **Evergreen** posts are written in batches and scheduled in WordPress, one a day at 10:00 AM IST.
-2. **News** posts are written and published the same day when something new happens.
+## The day (IST)
 
-## Morning check (about 7:35 AM IST)
+| Slot | What | Written by | How |
+|---|---|---|---|
+| 8:00 AM | Trending news | Morning run | publish or schedule |
+| 11:00 AM | Evergreen guide | Morning run | `status: future` |
+| 2:00 PM | Evergreen guide, buying guide or comparison | Morning run | `status: future` |
+| 5:00 PM | Second news story if one qualifies, else evergreen or an opinion | Morning run | `status: future` |
+| 8:00 PM | Trending news from the day | Evening run | publish or schedule |
+
+- **Mix:** 1 to 3 news, the rest evergreen. At most 2 posts a day in the same main topic. Each run, look at the topic counts on the homepage and favour the smallest: every topic (AI, Android, Apple, Gaming, Hardware, Internet, Opinions, Reviews, Windows) gets something each week. At most 2 opinions a week, labelled as ByteBee's view.
+- **Quality comes before the number.** If only 3 good, verifiable articles exist, publish 3 and say why. A flood of thin or similar pages hurts a new site in Google. No two posts may answer the same search question: check `daily/log.md` and the site first.
+- Evening run: if no story qualifies, publish nothing. The day then ends at 4.
+
+## Morning run (about 6:05 AM IST)
 
 1. `git pull` on `main`. Read this file and `daily/log.md`.
-2. **Yesterday:** confirm the last scheduled post went live (fetch its URL). If WordPress missed it, resend it with `status: publish`.
-3. **Today's evergreen:** if it carries prices, product picks or a rule that can change, recheck them. Fix and push before 10:00 AM if anything changed.
+2. **Yesterday:** confirm every scheduled post went live (fetch its URL). If WordPress missed one, send it with a `golive.txt` (see the end of this file).
+3. **Older posts:** on the day of a launch or sale, update the live posts it affects.
 4. **Trends:** look for what is new in the last 24 hours: launches, official prices, sale dates, leaks with a named source, updates, outages, rule changes. Use web search in extended mode, Google Trends India coverage, 91mobiles, Gadgets 360, Beebom, GSMArena, FoneArena, and brand newsrooms. Check search volume with the marketing hub's keyword tool (client "Marketing With DBS", country IND) when it is available.
-5. **Write one news post** if a story is (a) new, (b) useful to a buyer or user in India, and (c) backed by an official source or at least two independent reports. Two posts only on a very big day. If nothing qualifies, write none and say so.
+5. **News:** a story qualifies if it is (a) new, (b) useful to a buyer or user in India, and (c) backed by an official source or at least two independent reports. If nothing qualifies, use an evergreen post for the slot.
 6. **Update before you duplicate.** If a live post already covers the subject, update that post (`update: yes`, same slug) instead of making a second URL.
    - **Search Console:** run `sh daily/search/pull.sh`, then read `~/.bytebee/search.json` (rows end with clicks, impressions, position). It is private data: never commit it or print it in Actions. If a page gets impressions for a question it does not answer, improve that page. A page at positions 8 to 20 comes first. A question no page covers goes on the evergreen list.
-7. **Top up:** if fewer than 4 evergreen posts are left, write the next 7 from the calendar and new keyword checks. The site is new to Google (97 query impressions in the 90 days to 29 December 2026), so prefer specific, low-competition questions with 300 to 5,000 searches a month over big buying terms, and write them in related groups that link to each other.
-8. Add a line to `daily/log.md`, update the calendar sheet, then send one short report: what went live with links, today's evergreen, anything held as a draft and why, and which older launch posts still need official prices.
+7. **Evergreen:** pick today's topics from the calendar's Planned rows, Search Console questions and new keyword checks. The site is new to Google, so prefer specific, low-competition questions with 300 to 5,000 searches a month over big buying terms, in related groups that link to each other. Push all of the day's posts before 8:00 AM.
+8. Add the posts to `daily/log.md` and the calendar sheet, then send one short report: today's posts with times and links, anything held as a draft and why, and which older launch posts still need official prices.
+
+## Evening run (about 6:20 PM IST)
+
+`git pull`, check that the 11 AM, 2 PM and 5 PM posts are live, repeat steps 4 to 6 for the hours since the morning, and publish one news post for 8:00 PM if a story qualifies. Log it. Report only what was published, or a problem.
 
 ## Facts
 
@@ -62,3 +77,7 @@ Then fetch the live page once yourself. If GitHub Actions is down, run the same 
 ## Change the topics of a live post
 
 Put a `retag.txt` in a new post folder, one line per post: `slug: 13,19`. Nothing else in the post changes.
+
+## Publish scheduled posts at once
+
+Put a `golive.txt` in a new post folder, one slug per line. WordPress publishes those scheduled posts immediately.
