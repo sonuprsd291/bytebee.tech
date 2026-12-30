@@ -17,3 +17,4 @@
 | 2027-01-11 | transfer-whatsapp-android-to-iphone (799) | evergreen | scheduled 10:00 IST |
 | 2027-01-12 | why-phone-prices-are-increasing (802) | evergreen | scheduled 10:00 IST |
 | 2027-01-13 | best-phones-under-15000 (805) | evergreen | scheduled 10:00 IST |
+| 30 Dec | [USB device not recognized](https://bytebee.tech/if-your-usb-device-keeps-disconnecting-isolate-the-port-before-you-buy-a-replacement/) | refresh from Search Console data | live |
