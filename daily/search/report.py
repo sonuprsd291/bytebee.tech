@@ -3,7 +3,7 @@
 This repository is public, so the result is encrypted with reader.pem before it is printed.
 Only the holder of the matching private key can read it. Never print the data itself.
 """
-import base64, gzip, json, os, subprocess, urllib.error, urllib.parse, urllib.request
+import base64, gzip, json, os, subprocess, time, urllib.error, urllib.parse, urllib.request
 from datetime import date, timedelta
 
 ROOT = 'https://bytebee.tech/wp-json/'
@@ -11,14 +11,17 @@ BASE = ROOT + 'google-site-kit/v1/modules/'
 AUTH = 'Basic ' + base64.b64encode(f"{os.environ['WP_USER']}:{os.environ['WP_APP_PASSWORD']}".encode()).decode()
 
 def get(path, **q):
+    t = time.time()
     r = urllib.request.Request((ROOT + path[1:] if path[0] == '/' else BASE + path) + ('?' + urllib.parse.urlencode(q) if q else ''),
                                headers={'User-Agent': 'Mozilla/5.0 (compatible; ByteBeePublisher)', 'Authorization': AUTH})
     try:
-        return json.load(urllib.request.urlopen(r, timeout=120))
+        return json.load(urllib.request.urlopen(r, timeout=40))
     except urllib.error.HTTPError as e:
         return {'error': e.code, 'body': e.read().decode('utf-8', 'replace')[:600]}
     except Exception as e:
         return {'error': type(e).__name__}
+    finally:
+        print(f'{path.split("/")[-1]}: {time.time() - t:.0f}s', flush=True)
 
 def rows(days, dims, limit):
     end = date.today() - timedelta(days=1)
