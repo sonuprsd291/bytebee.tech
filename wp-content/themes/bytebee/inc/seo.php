@@ -10,7 +10,9 @@ function bytebee_seo_plugin_active() {
 }
 
 function bytebee_description() {
-	if ( is_singular() ) {
+	if ( is_front_page() ) {
+		$text = get_bloginfo( 'description' ) ? get_bloginfo( 'description' ) : bytebee_mod( 'bytebee_hero_text', 'Phone launches, India prices, reviews and plain-language tech explainers for buyers in India.' );
+	} elseif ( is_singular() ) {
 		$post = get_queried_object();
 		$meta = is_single() ? get_post_meta( $post->ID, 'bytebee_meta_description', true ) : '';
 		$text = $meta ? $meta : ( has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_strip_all_tags( strip_shortcodes( $post->post_content ) ) );

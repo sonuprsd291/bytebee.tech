@@ -1,0 +1,34 @@
+name: Publish articles
+
+# A push to main that adds or changes daily/posts/<folder>/article.html sends
+# those articles to WordPress. Never runs for pull requests.
+on:
+  push:
+    branches: [main]
+    paths: ['daily/posts/**']
+
+concurrency:
+  group: publish-articles
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: pip install --quiet pillow
+      - name: Send to WordPress
+        env:
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          git diff --name-only --diff-filter=AM "$BEFORE" "$AFTER" -- daily/posts | cut -d/ -f1-3 | sort -u > /tmp/folders
+          python3 daily/publish.py $(cat /tmp/folders)
