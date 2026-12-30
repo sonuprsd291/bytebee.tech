@@ -52,5 +52,5 @@ add_filter( 'the_content', function ( $html ) {
 	if ( null === $out || ! $found ) {
 		return $html;
 	}
-	return '<p class="aff-note">' . esc_html__( 'As an Amazon Associate we earn from qualifying purchases.', 'bytebee' ) . '</p>' . "\n" . $out;
+	return '<div class="aff-note">' . esc_html__( 'As an Amazon Associate we earn from qualifying purchases.', 'bytebee' ) . '</div>' . "\n" . $out;
 }, 21 );
