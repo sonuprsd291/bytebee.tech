@@ -1,15 +1,13 @@
 preview
-best-phones-under-20000: ONLY 5|MADE IT
-if-your-usb-device-keeps-disconnecting-isolate-the-port-before-you-buy-a-replacement: TEST IT|BEFORE|YOU BUY
-iqoo-16-launch-date-in-india: ONE BIG|CATCH
-oneplus-16-launch-date-in-india: LEAK SAYS|BAD NEWS
-upcoming-phones-in-india: 7 JAN|IS THE|BIG DAY
-xiaomi-18-pro-price-in-india: TWO LEAKS|TWO PRICES
-oppo-reno-17-pro-launch-date-in-india: OPPO LEFT|THIS ONE|OUT
-silicon-carbon-battery-vs-lithium-ion: BIGGER|BUT DOES|IT LAST?
-best-laptop-under-50000-2026: DON'T BUY|8GB RAM
-best-controller-under-2000-evofox-one-s-review: WORTH|YOUR|MONEY?
-walmart-adds-apple-pay-and-google-pay-tap-to-pay-by-late-2026: TAP TO PAY|AT LAST
-chipolo-pop-drops-to-23-20-on-amazon-lowest-price-ever-for-a-cross-platform-bluetooth-tracker: LOWEST|PRICE|EVER
-
-
+best-phones-under-20000: [slabs] ONLY 5|MADE IT
+if-your-usb-device-keeps-disconnecting-isolate-the-port-before-you-buy-a-replacement: [bubble] TEST IT|BEFORE|YOU BUY
+iqoo-16-launch-date-in-india: [poster right] ONE BIG|CATCH
+oneplus-16-launch-date-in-india: [sticker right] LEAK SAYS|BAD NEWS
+upcoming-phones-in-india: [tape right] 7 JAN|IS THE|BIG DAY
+xiaomi-18-pro-price-in-india: [slabs] TWO LEAKS|TWO PRICES
+oppo-reno-17-pro-launch-date-in-india: [panel right] OPPO LEFT|THIS ONE|OUT
+silicon-carbon-battery-vs-lithium-ion: [bubble] BIGGER|BUT DOES|IT LAST?
+best-laptop-under-50000-2026: [panel] DON'T BUY|8GB RAM
+best-controller-under-2000-evofox-one-s-review: [sticker] WORTH|YOUR|MONEY?
+walmart-adds-apple-pay-and-google-pay-tap-to-pay-by-late-2026: [slabs] TAP TO PAY|AT LAST
+chipolo-pop-drops-to-23-20-on-amazon-lowest-price-ever-for-a-cross-platform-bluetooth-tracker: [tape] LOWEST|PRICE|EVER

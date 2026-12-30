@@ -15,6 +15,7 @@ status: draft | publish | future | trash
 date: 2027-01-05T10:00:00        (future only; India time)
 image: file.jpg or https://...   (featured image; 1200px wide or more)
 alt: what the image shows
+hook: [panel right] SKIP|THE RICE  (text put on the image; styles in hook.py)
 caption: image credit
 update: yes                      (needed to change a post that is already live)
 -->
@@ -95,15 +96,22 @@ def load(folder):
         if re.search(r'//(www\.)?amazon\.in/', u): need(f'tag={TAG}' in u and '/dp/' not in u, f'Amazon link needs the tag and must not be a guessed product page: {u}')
     if head['status'] == 'future':
         d = datetime.fromisoformat(head.get('date', '2000-01-01T00:00:00')).replace(tzinfo=IST); need(d > datetime.now(IST), 'date is missing or in the past')
+    if head.get('keep_image') != 'yes':
+        lines = hook_parts(head.get('hook', ' '))[1].split('|'); need(head.get('hook'), 'missing hook text for the image')
+        need(len(lines) <= 3 and 2 <= len(' '.join(lines).split()) <= 6 and max(map(len, lines)) <= 12, 'hook needs 2 to 6 words on up to 3 lines of 12 characters'); need('₹' not in head.get('hook', ''), 'the hook font has no rupee sign')
     if not head['image'].startswith('https://'): need(os.path.exists(f"{folder}/{head['image']}"), 'image file is missing')
     return head, blocks, err
+
+def hook_parts(text):
+    """"[panel right] LINE|LINE" -> style and lines."""
+    m = re.match(r'(?:\[(.*?)\] )?(.+)', text); return m[1] or '', m[2]
 
 def hooked(clean_id, slug, hook):
     """Add the hook text to a picture in the media library. Returns the finished JPEG and the clean picture's details."""
     from PIL import Image
     import hook as H
     m = call(f'media/{clean_id}?context=edit'); s, raw = get(urllib.parse.quote(m['source_url'], safe=':/%')); assert s == 200, f'{slug}: the picture answers {s}'
-    im = H.compose(Image.open(io.BytesIO(raw)), hook); o = io.BytesIO(); im.save(o, 'JPEG', quality=90, optimize=True, progressive=True)
+    style, lines = hook_parts(hook); im = H.compose(Image.open(io.BytesIO(raw)), lines, style, slug); o = io.BytesIO(); im.save(o, 'JPEG', quality=90, optimize=True, progressive=True)
     return im, o.getvalue(), m
 
 def add_hook(post, clean_id, slug, hook):
@@ -134,7 +142,7 @@ def hooks(folder):
         for i, t in enumerate(tiles): c.paste(t, (i % 3 * 410, i // 3 * 260))
         o = io.BytesIO(); c.save(o, 'JPEG', quality=85)
         subprocess.run(['openssl', 'smime', '-encrypt', '-binary', '-aes256', '-outform', 'DER', '-out', '/tmp/sheet.bin', 'daily/search/reader.pem'], input=o.getvalue(), check=True)
-        note('notice', f'preview of {len(done)} ready')
+        open('/tmp/sheet.b64', 'w').write(base64.b64encode(open('/tmp/sheet.bin', 'rb').read()).decode())
     else: note('notice', f"hook text added to {len(done)}: {', '.join(done)}"); assert healthy(), 'the homepage looks broken'
 
 def upload(src, folder, slug, alt, caption, n=0):
@@ -209,6 +217,7 @@ def send(folder):
     p = call(f"posts/{old['id']}" if old else 'posts', body); i = p['id']
     assert p['featured_media'], 'featured image did not stick'
     if p['meta'].get('bytebee_focus_keyword') != head['kw']: note('warning', f'{slug}: search fields were not saved')
+    if not reuse: add_hook(i, p['featured_media'], slug, head['hook'])
     if target == 'future': p = call(f'posts/{i}', {'status': 'future', 'date': head['date']})
     elif target == 'publish' and p['status'] != 'publish': p = call(f'posts/{i}', {'status': 'publish', 'date_gmt': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')})
     if p['status'] == 'publish':
