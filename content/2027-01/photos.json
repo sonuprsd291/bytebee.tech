@@ -1,0 +1,21 @@
+{
+ "files": {
+  "iqoo-16-official.jpg": {
+   "alt": "iQOO 16 front and back",
+   "caption": "iQOO 16. Image: iQOO"
+  },
+  "xiaomi-18-pro-official.jpg": {
+   "alt": "Xiaomi 18 Pro in red",
+   "caption": "Xiaomi 18 Pro. Image: Xiaomi"
+  },
+  "oppo-reno-17-official.jpg": {
+   "alt": "Back of the Oppo Reno 17 in blue",
+   "caption": "Oppo Reno 17 (standard model). Image: Oppo"
+  }
+ },
+ "featured": {
+  "iqoo-16-launch-date-in-india": "iqoo-16-official.jpg",
+  "xiaomi-18-pro-price-in-india": "xiaomi-18-pro-official.jpg",
+  "oppo-reno-17-pro-launch-date-in-india": "oppo-reno-17-official.jpg"
+ }
+}

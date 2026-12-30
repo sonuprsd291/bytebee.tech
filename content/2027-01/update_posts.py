@@ -23,7 +23,7 @@ if not APPLY: sys.exit('Dry run only')
 assert len(ok)==7,'Not all 7 match; nothing written'
 m={}
 for n,x in photos['files'].items():
-    r=call('media',raw=open(f'{d}/official/web/{n}','rb').read(),name=n); m[n]=r
+    r=call('media',raw=open(os.environ['PHOTO_DIR']+'/'+n,'rb').read(),name=n); m[n]=r
     call(f"media/{r['id']}",{'alt_text':x['alt'],'caption':x['caption']}); print('MEDIA',r['id'],r['source_url'])
 for s in ok:
     c=re.sub(r'\{\{(ID|URL):(.*?)\}\}',lambda t:str(m[t[2]]['id']) if t[1]=='ID' else m[t[2]]['source_url'],new[s]['content']); assert '{{' not in c
