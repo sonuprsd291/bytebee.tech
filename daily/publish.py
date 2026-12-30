@@ -140,7 +140,9 @@ def hooks(folder):
         import subprocess
         c = Image.new('RGB', (1220, 260 * ((len(tiles) + 2) // 3)))
         for i, t in enumerate(tiles): c.paste(t, (i % 3 * 410, i // 3 * 260))
-        o = io.BytesIO(); c.save(o, 'JPEG', quality=85)
+        for q in (80, 65, 50, 35):   # 50 notes of 4,096 characters is all that fits
+            o = io.BytesIO(); c.save(o, 'JPEG', quality=q, optimize=True)
+            if len(o.getvalue()) < 140000: break
         subprocess.run(['openssl', 'smime', '-encrypt', '-binary', '-aes256', '-outform', 'DER', '-out', '/tmp/sheet.bin', 'daily/search/reader.pem'], input=o.getvalue(), check=True)
         open('/tmp/sheet.b64', 'w').write(base64.b64encode(open('/tmp/sheet.bin', 'rb').read()).decode())
     else: note('notice', f"hook text added to {len(done)}: {', '.join(done)}"); assert healthy(), 'the homepage looks broken'
@@ -234,6 +236,10 @@ def send(folder):
 
 if __name__ == '__main__':
     a = sys.argv[1:]; check = '--check' in a; bad = 0
+    if a and not check:   # some GitHub machines cannot reach the host: stop at once, so the run can be repeated on another
+        try: urllib.request.urlopen(urllib.request.Request(SITE + '/robots.txt', headers=UA), timeout=20).read()
+        except urllib.error.HTTPError: pass
+        except OSError as e: note('error', f'this machine cannot reach the site ({e}): re-run the failed job'); sys.exit(1)
     for f in [x for x in a if not x.startswith('--')]:
         if not os.path.exists(f'{f}/article.html') and (check or not any(os.path.exists(f'{f}/{x}.txt') for x in ('retag', 'golive', 'hooks'))): continue
         try:

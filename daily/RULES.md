@@ -57,7 +57,11 @@ ByteBee (bytebee.tech) is a gadget-news site for readers in India. The owner ask
 
 ## Images
 
-- No words in the featured image: the homepage puts the title over it. Subject centred or right of centre, 1600px wide.
+- Make the picture itself without words: subject near the centre, a plain backdrop at both sides, 1600px wide.
+- **Hook text** (the owner asked for it on 30 December 2026): add `hook: [panel right] SKIP|THE RICE` to the header. The publisher puts it on the picture and keeps the clean one for the homepage top story and small thumbnails.
+  - 3 to 5 words, up to 3 lines of 12 characters, split by `|`. The last line is the punchline. No ₹ sign. It must be true to the article and must not just repeat the title.
+  - Styles: `slabs`, `panel`, `sticker`, `bubble`, `poster`, `tape`; add `right` to put the text on the right. **Vary them:** never use the style of the previous two posts, and swap sides. New styles in `hook.py` are welcome if they keep black, honey and cream.
+  - Look at it first: `python3 daily/hook.py image.jpg /tmp/try.jpg "SKIP|THE RICE" "panel right"`.
 - Preferred: a 3D render. `sh daily/render/setup.sh`, then write a scene with `lib.py` (see `examples.py`). Look at the result before using it. Caption: `Illustration by ByteBee`, plus `Not the actual product design.` when a phone model is the subject.
 - For a named product, a brand's own press photo may be used: `image: https://...` with `caption: Image: <brand>`. The owner accepted this on 30 December 2026. The repository is public, so **never commit a third-party photo**. Never use agency, retailer or other sites' photos.
 - `alt` describes what is in the picture.
@@ -72,6 +76,7 @@ ByteBee (bytebee.tech) is a gadget-news site for readers in India. The owner ask
 
 Create `daily/posts/<date>-<slug>/article.html` (format in `publish.py`) with its image, run `python3 daily/publish.py --check daily/posts/<folder>`, commit to `main` and push. The "Publish articles" workflow does the rest and returns the post to draft if the page or homepage breaks. Read the result from the run's annotations:
 `gh api repos/sonuprsd291/bytebee.tech/commits/<sha>/check-runs` then `.../check-runs/<id>/annotations`.
+If it says the machine cannot reach the site, re-run the failed job: `gh api -X POST repos/sonuprsd291/bytebee.tech/actions/runs/<run id>/rerun-failed-jobs`.
 Then fetch the live page once yourself. If GitHub Actions is down, run the same script from the owner's Mac.
 
 ## Change the topics of a live post
