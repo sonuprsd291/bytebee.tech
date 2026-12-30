@@ -291,6 +291,7 @@ h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.025em;line-height:1.08;m
 .a-hero{position:relative;margin-top:clamp(24px,3vw,36px)}
 .a-hero::before{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:var(--night)}
 .a-hero img{position:relative;width:100%;max-height:640px;object-fit:cover;border-radius:var(--r)}
+.a-hero .wrap-caption{font:400 .85rem/1.5 var(--text);color:var(--muted);margin:10px 0 0}
 .a-body{display:grid;grid-template-columns:200px minmax(0,720px) 1fr;gap:clamp(24px,4vw,56px);margin-top:clamp(32px,4vw,52px)}
 @media (max-width:1100px){.a-body{grid-template-columns:minmax(0,720px);justify-content:center}.a-aside{display:none}}
 .a-aside{position:sticky;top:96px;align-self:start;display:flex;flex-direction:column;gap:22px}
