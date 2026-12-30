@@ -1,0 +1,55 @@
+<!--
+title: KB5135566 Failing at 99%? Why Windows 11 Shows 0x800f081f, and the Fix That Keeps Your Files
+seo_title: KB5135566 Error 0x800f081f: Fix the Windows 11 Update
+slug: kb5135566-error-0x800f081f-fix
+cats: 12,16
+kw: kb5135566 0x800f081f
+excerpt: Windows 11's December update KB5135566 can fail with error 0x800f081f. Which PCs are affected, the fix Microsoft gives, and what you should not try first.
+status: publish
+image: image.jpg
+alt: Laptop with a blue update screen and a progress bar that is almost full
+caption: Illustration by ByteBee
+-->
+<aside data-label="Do not reset your PC yet">The cause is an optional update from October, not a broken computer. Microsoft's fix keeps your files, apps and settings.</aside>
+<p><strong>If KB5135566 fails with error 0x800f081f, let Windows Update try again first, then use the "Reinstall now" option in Settings.</strong> Microsoft says PCs that installed the October 2026 preview update can hit this error on Windows 11.</p>
+<h2>What is going wrong?</h2>
+<p>KB5135566 is the December 2026 security update. On some PCs it downloads fully, then fails, sometimes at 99%. <a href="https://www.ghacks.net/2026/12/19/kb5135566-error-0x800f081f-fix/">gHacks reports</a> that the trigger is KB5127936, an optional preview update from October. Later updates can fail in the same way.</p>
+<table><thead><tr><th>Windows 11 version</th><th>Build with the problem</th></tr></thead><tbody>
+<tr><td>26H2</td><td>26300.10248</td></tr>
+<tr><td>25H2</td><td>26200.10248</td></tr>
+<tr><td>24H2</td><td>26100.10248</td></tr>
+</tbody></table>
+<p>To see your build, press Windows + R, type <strong>winver</strong> and press Enter.</p>
+<h2>Fix 1: let Windows repair itself</h2>
+<p>Microsoft lists the problem as mitigated. Affected PCs should now start an automatic repair through Windows Update.</p>
+<ol>
+<li>Save your work and plug in the charger.</li>
+<li>Open Settings, then Windows Update, and choose Check for updates.</li>
+<li>Restart when asked, then look at Update history to see if it worked.</li>
+</ol>
+<h2>Fix 2: use Reinstall now</h2>
+<p>If the error comes back, repair Windows by hand.</p>
+<ol>
+<li>Open Settings, then System, then Recovery.</li>
+<li>Under "Fix problems using Windows Update", select <strong>Reinstall now</strong>.</li>
+<li>Choose whether the PC may restart by itself, then select OK.</li>
+<li>Keep the PC plugged in and online until it finishes.</li>
+</ol>
+<p>This downloads your current version of Windows and installs it again over itself. According to Microsoft, apps, files and settings stay. Back up important files first anyway, as you should before any large update.</p>
+<p>The option is not available on work or school PCs that an organisation manages. Ask your IT team.</p>
+<h2>What not to do first</h2>
+<ul>
+<li><strong>Do not choose Reset this PC.</strong> It removes your apps and is not needed here.</li>
+<li><strong>Do not download a "0x800f081f repair tool".</strong> Windows has the fix built in.</li>
+<li><strong>Do not turn updates off for good.</strong> December's update closes hundreds of security holes in Windows.</li>
+</ul>
+<h2>Is the update worth the trouble?</h2>
+<p>Yes, mainly for security. <a href="https://wccftech.com/windows-11s-final-major-update-of-2026-brings-faster-search-a-modernized-run-dialog-over-1300-security-vulnerabilities-addressed-across-microsoft-products/">Wccftech's summary</a> also lists a faster Windows Search and a new look for the Run box. Some features arrive in stages, so you may not see them at once.</p>
+<h2>FAQs</h2>
+<h3>How long does Reinstall now take?</h3>
+<p>It depends on your internet speed and drive. The update is large, so start it when you do not need the PC for a few hours.</p>
+<h3>Can I skip KB5135566 and wait for January?</h3>
+<p>It is better not to. Later updates can fail with the same error until the PC is repaired, and you stay without the security fixes until then.</p>
+<h2>How to avoid it next time</h2>
+<p>Open Settings, then Windows Update, and turn off "Get the latest updates as soon as they're available". You still get the monthly security updates, but not the optional previews where problems like this one can start.</p>
+<p>Microsoft has not given a date for a permanent fix. If your PC also has trouble with drives or accessories, follow our <a href="/if-your-usb-device-keeps-disconnecting-isolate-the-port-before-you-buy-a-replacement/">USB fixes for Windows</a>. If it is simply too old, see our <a href="/best-laptop-under-50000-2026/">best laptops under ₹50,000</a>.</p>
