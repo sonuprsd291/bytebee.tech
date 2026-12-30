@@ -123,18 +123,21 @@ def hooks(folder):
         try:
             r = call(f'posts?slug={slug}&status=publish,future&context=edit'); assert r, 'no such post'
             clean = int(r[0]['meta'].get('bytebee_clean_image') or r[0]['featured_media']); assert clean, 'no picture'
-            if preview: tiles.append(hooked(clean, slug, hook)[0].crop((128, 0, 1472, 840)).resize((480, 300)))
+            if preview: tiles.append(hooked(clean, slug, hook)[0].crop((128, 0, 1472, 840)).resize((400, 250)))
             else: add_hook(r[0]['id'], clean, slug, hook)
             done.append(slug)
         except Exception as e: note('error', f'{slug}: {type(e).__name__} {e}'); 
     if tiles:
         from PIL import Image
         import subprocess
-        c = Image.new('RGB', (1460, 310 * ((len(tiles) + 2) // 3)))
-        for i, t in enumerate(tiles): c.paste(t, (i % 3 * 490, i // 3 * 310))
-        o = io.BytesIO(); c.save(o, 'JPEG', quality=72)
+        c = Image.new('RGB', (1220, 260 * ((len(tiles) + 2) // 3)))
+        for i, t in enumerate(tiles): c.paste(t, (i % 3 * 410, i // 3 * 260))
+        o = io.BytesIO(); c.save(o, 'WEBP', quality=70)
+        for q in (55, 42, 30, 20, 10):   # ten notes of 4,096 characters is all GitHub keeps
+            if len(o.getvalue()) < 26000: break
+            o = io.BytesIO(); c.save(o, 'WEBP', quality=q)
         e = base64.b64encode(subprocess.run(['openssl', 'smime', '-encrypt', '-binary', '-aes256', '-outform', 'DER', 'daily/search/reader.pem'], input=o.getvalue(), stdout=subprocess.PIPE, check=True).stdout).decode()
-        k = 60000; parts = [e[i:i + k] for i in range(0, len(e), k)]
+        k = 4096; parts = [e[i:i + k] for i in range(0, len(e), k)]
         for i, x in enumerate(parts, 1): print(f'::notice title=sheet {i}/{len(parts)}::{x}', flush=True)
     else: note('notice', f"hook text added to {len(done)}: {', '.join(done)}"); assert healthy(), 'the homepage looks broken'
 
