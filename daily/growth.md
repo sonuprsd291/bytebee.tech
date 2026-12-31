@@ -24,4 +24,4 @@ One of these guides at a time, at most two a week, in the 11 AM or 2 PM slot:
 4. Games to play on a train or trip without internet (Quad Up)
 5. Free group voice chat apps compared (Joyzo)
 
-Every such article says plainly that the app is made by ByteBee, includes real alternatives judged fairly, never ranks our app first without a reason, and says "coming soon" until the Play link exists. No made-up ratings, reviews or download numbers. When an app launches: add its Play link to /apps/, the promo boxes (`bytebee_app_boxes`) and these articles, and publish a launch post.
+Every such article says plainly that the app is made by ByteBee, includes real alternatives judged fairly, never ranks our app first without a reason, and says "in review on Google Play" and points to /apps/ for testers until the Play link exists. No made-up ratings, reviews or download numbers. When an app launches: add its Play link to /apps/, the promo boxes (`bytebee_app_boxes`) and these articles, and publish a launch post.

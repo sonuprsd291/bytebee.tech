@@ -200,14 +200,14 @@ function bytebee_apps() {
 /** One promo box per app. Both apps are ByteBee's own, and the boxes say so. */
 function bytebee_app_boxes() {
 	$text = array(
-		'Joyzo'   => array( __( 'Voice rooms and party games with friends', 'bytebee' ), __( 'Talk live and play Ludo or Snakes & Ladders from different places. Free, and coming soon to Android.', 'bytebee' ) ),
-		'Quad Up' => array( __( '17 games for 1 to 4 players on one phone', 'bytebee' ), __( 'Carrom, racing, tanks and more, with or without internet. Coming soon to Android.', 'bytebee' ) ),
+		'Joyzo'   => array( __( 'Voice rooms and party games with friends', 'bytebee' ), __( 'Talk live and play Ludo or Snakes & Ladders from different places. Free for Android, now in review on Google Play.', 'bytebee' ) ),
+		'Quad Up' => array( __( '17 games for 1 to 4 players on one phone', 'bytebee' ), __( 'Carrom, racing, tanks and more, with or without internet. Now in review on Google Play.', 'bytebee' ) ),
 	);
 	$out = '';
 	foreach ( bytebee_apps() as $name => $url ) {
 		$out .= sprintf(
-			'<aside class="follow-box app-box"><div><small>%s</small><strong>%s: %s</strong><p>%s</p></div><div class="actions"><a class="btn btn-bee" href="%s">%s</a></div></aside>',
-			esc_html__( 'Made by ByteBee', 'bytebee' ), esc_html( $name ), esc_html( $text[ $name ][0] ), esc_html( $text[ $name ][1] ), esc_url( $url ), esc_html( sprintf( __( 'See %s', 'bytebee' ), $name ) )
+			'<aside class="follow-box app-box"><div><small>%s</small><strong>%s: %s</strong><p>%s</p></div><div class="actions"><a class="btn btn-bee" href="%s">%s</a><a class="btn btn-line" href="%s">%s</a></div></aside>',
+			esc_html__( 'Made by ByteBee', 'bytebee' ), esc_html( $name ), esc_html( $text[ $name ][0] ), esc_html( $text[ $name ][1] ), esc_url( $url ), esc_html( sprintf( __( 'See %s', 'bytebee' ), $name ) ), esc_url( home_url( '/apps/' ) ), esc_html__( 'Become a tester', 'bytebee' )
 		);
 	}
 	return '<div class="app-boxes">' . $out . '</div>';
