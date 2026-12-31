@@ -1,1 +1,1 @@
-check
+off: wp-automatic/wp-automatic,template-kit-import/template-kit-import
