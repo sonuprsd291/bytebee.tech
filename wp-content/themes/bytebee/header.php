@@ -66,4 +66,17 @@
 	</div>
 	<?php if ( is_singular( 'post' ) ) : ?><div class="read-progress" aria-hidden="true"></div><?php endif; ?>
 </header>
+	<nav class="strip" aria-label="<?php esc_attr_e( 'Topics', 'bytebee' ); ?>">
+		<?php
+		foreach ( bytebee_top_categories() as $c ) {
+			printf( '<a href="%s"%s>%s</a>', esc_url( get_category_link( $c ) ), is_category( $c->term_id ) ? ' aria-current="page"' : '', esc_html( $c->name ) );
+		}
+		foreach ( array( 'gadgets' => __( 'Gadget picks', 'bytebee' ), 'apps' => __( 'Our apps', 'bytebee' ) ) as $slug => $label ) {
+			$p = get_page_by_path( $slug );
+			if ( $p ) {
+				printf( '<a href="%s"%s>%s</a>', esc_url( get_permalink( $p ) ), is_page( $p->ID ) ? ' aria-current="page"' : '', esc_html( $label ) );
+			}
+		}
+		?>
+	</nav>
 <main id="content">

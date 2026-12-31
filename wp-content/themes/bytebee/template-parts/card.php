@@ -3,7 +3,7 @@ $variant = isset( $args['variant'] ) ? $args['variant'] : '';
 ?>
 <article <?php post_class( 'card' . ( $variant ? ' card--' . $variant : '' ) ); ?>>
 	<a class="card-media" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
-		<?php if ( has_post_thumbnail() ) { the_post_thumbnail( 'wide' === $variant ? 'bytebee-lead' : 'bytebee-card', array( 'loading' => 'lazy', 'alt' => '' ) ); } ?>
+		<?php if ( has_post_thumbnail() ) { echo 'wide' === $variant ? get_the_post_thumbnail( null, 'bytebee-lead', array( 'loading' => 'lazy', 'alt' => '' ) ) : bytebee_card_picture(); } ?>
 	</a>
 	<div class="card-text" style="display:flex;flex-direction:column;gap:10px">
 		<?php echo bytebee_kicker(); // phpcs:ignore ?>

@@ -20,9 +20,7 @@ while ( have_posts() ) :
 					<div class="byline">
 						<?php echo get_avatar( get_the_author_meta( 'ID' ), 40, '', '' ); ?>
 						<span><?php esc_html_e( 'By', 'bytebee' ); ?> <?php $about = get_page_by_path( 'about' ); ?><strong><?php if ( $about ) : ?><a href="<?php echo esc_url( get_permalink( $about ) ); ?>" rel="author"><?php the_author(); ?></a><?php else : the_author(); endif; ?></strong></span>
-						<span aria-hidden="true">·</span>
 						<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date( 'j F Y' ) ); ?></time>
-						<span aria-hidden="true">·</span>
 						<span><?php echo esc_html( sprintf( __( '%d min read', 'bytebee' ), bytebee_reading_time() ) ); ?></span>
 					</div>
 				</div>
@@ -83,11 +81,6 @@ while ( have_posts() ) :
 					</div>
 				</footer>
 
-				<?php
-				if ( comments_open() || get_comments_number() ) {
-					comments_template();
-				}
-				?>
 			</div>
 		</div>
 	</article>
@@ -121,5 +114,10 @@ while ( have_posts() ) :
 		</section>
 		<?php
 	endif;
+if ( comments_open() || get_comments_number() ) :
+	?>
+	<div class="wrap"><details class="talk"<?php echo get_comments_number() ? ' open' : ''; ?>><summary><?php echo esc_html( get_comments_number() ? sprintf( _n( '%d comment', '%d comments', get_comments_number(), 'bytebee' ), get_comments_number() ) : __( 'Ask a question or leave a comment', 'bytebee' ) ); ?></summary><?php comments_template(); ?></details></div>
+	<?php
+endif;
 endwhile;
 get_footer();

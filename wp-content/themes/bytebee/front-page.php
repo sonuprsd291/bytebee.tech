@@ -46,7 +46,8 @@ $shown = wp_list_pluck( $top->posts, 'ID' );
 </section>
 
 <?php
-$stories = new WP_Query( array( 'posts_per_page' => 6, 'post__not_in' => $shown, 'no_found_rows' => true, 'ignore_sticky_posts' => true ) );
+$stories = new WP_Query( array( 'posts_per_page' => 9, 'post__not_in' => $shown, 'no_found_rows' => true, 'ignore_sticky_posts' => true ) );
+$shown = array_merge( $shown, wp_list_pluck( $stories->posts, 'ID' ) );
 if ( $stories->have_posts() ) :
 	?>
 	<section class="section">
@@ -66,7 +67,7 @@ if ( $stories->have_posts() ) :
 <?php endif; ?>
 
 <?php
-$review = new WP_Query( array( 'posts_per_page' => 1, 'category_name' => 'reviews', 'no_found_rows' => true ) );
+$review = new WP_Query( array( 'posts_per_page' => 1, 'category_name' => 'reviews', 'post__not_in' => $shown, 'no_found_rows' => true ) );
 if ( ! $review->have_posts() ) {
 	$review = new WP_Query( array( 'posts_per_page' => 1, 's' => 'review', 'no_found_rows' => true ) );
 }
@@ -98,7 +99,7 @@ if ( $gadgets ) :
 				<h2><?php esc_html_e( 'Bee’s gadget picks', 'bytebee' ); ?></h2>
 				<?php if ( $gpage ) : ?><a class="link-arrow" href="<?php echo esc_url( get_permalink( $gpage ) ); ?>"><?php printf( esc_html__( 'All %d picks', 'bytebee' ), count( $gadgets ) ); ?> <?php echo bytebee_icon( 'arrow' ); // phpcs:ignore ?></a><?php endif; ?>
 			</div>
-			<p class="lede"><?php esc_html_e( 'Gadgets we have tried and liked, from ₹159 desk fixes to home-theatre upgrades.', 'bytebee' ); ?></p>
+			<p class="lede"><?php esc_html_e( 'Useful gadgets we have featured, from ₹159 desk fixes to home-theatre upgrades.', 'bytebee' ); ?></p>
 			<div class="rail"><?php bytebee_gadget_cards( array_slice( $gadgets, 0, 10 ) ); ?></div>
 		</div>
 	</section>

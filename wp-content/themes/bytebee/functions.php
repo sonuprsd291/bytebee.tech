@@ -102,3 +102,11 @@ function bytebee_lead_picture() {
 	$image = wp_get_attachment_image( $id, 'bytebee-lead', false, array( 'loading' => 'eager', 'fetchpriority' => 'high', 'alt' => '' ) );
 	return $small ? '<picture><source media="(max-width: 700px)" srcset="' . esc_url( $small ) . '">' . $image . '</picture>' : $image;
 }
+
+/* Card picture: phones show a small version, where hook text could not be read, so they get the picture without it. */
+function bytebee_card_picture() {
+	$clean = (int) get_post_meta( get_the_ID(), 'bytebee_clean_image', true );
+	$small = $clean ? wp_get_attachment_image_url( $clean, 'medium' ) : '';
+	$image = get_the_post_thumbnail( null, 'bytebee-card', array( 'loading' => 'lazy', 'alt' => '' ) );
+	return $small ? '<picture><source media="(max-width: 600px)" srcset="' . esc_url( $small ) . '">' . $image . '</picture>' : $image;
+}
