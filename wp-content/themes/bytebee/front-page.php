@@ -76,7 +76,7 @@ if ( $review->have_posts() ) :
 	<section class="section">
 		<div class="wrap">
 			<div class="sec-head">
-				<h2><span class="hex" aria-hidden="true"></span><?php esc_html_e( 'Reviews', 'bytebee' ); ?></h2>
+				<h2><span class="hex" aria-hidden="true"></span><?php esc_html_e( 'Reviews and buying guides', 'bytebee' ); ?></h2>
 				<?php $rc = get_category_by_slug( 'reviews' ); if ( $rc ) : ?><a class="link-arrow" href="<?php echo esc_url( get_category_link( $rc ) ); ?>"><?php esc_html_e( 'All reviews', 'bytebee' ); ?> <?php echo bytebee_icon( 'arrow' ); // phpcs:ignore ?></a><?php endif; ?>
 			</div>
 			<?php

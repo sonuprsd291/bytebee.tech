@@ -433,3 +433,29 @@ h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.025em;line-height:1.08;m
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
 @media (max-width:600px){.byline{font-size:.84rem}.byline img{width:34px;height:34px}}
+
+/* article top: on desktop the headline and the whole picture share one row, so the text starts on the first screen */
+.a-hero img{aspect-ratio:auto}
+@media (min-width:1101px){
+  .a-top.has-pic{background:var(--night);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);gap:clamp(32px,4vw,56px);align-items:center;padding:clamp(28px,3.4vw,48px) max(var(--pad),calc((100% - var(--wrap))/2))}
+  .a-top.has-pic>*{padding:0;min-width:0}
+  .a-top.has-pic .wrap{width:auto;margin:0}
+  .a-top.has-pic .a-hero::before{display:none}
+  .a-top.has-pic .a-hero img{max-height:none}
+  .a-top.has-pic .wrap-caption{color:#a2a2a8}
+  .a-top.has-pic h1{font-size:clamp(2.3rem,3.6vw,3.2rem);line-height:1.06}
+  .prose h2{font-size:2rem}
+}
+@media (max-width:600px){
+  .a-top.has-pic .dek{display:none}
+  .a-head h1{font-size:1.95rem;margin:10px 0 14px}
+  .a-hero{padding-top:18px}
+  .a-hero .wrap-caption{font-size:.78rem;margin-top:8px}
+  .a-body{margin-top:20px}
+}
+@media (prefers-color-scheme:dark){.gadget,.gadget-img{background:#ececea}.gadget-img img{mix-blend-mode:multiply}}
+
+/* app screenshots: a row that scrolls sideways */
+.shots{display:flex;gap:12px;overflow-x:auto;padding:6px 0 12px;scroll-snap-type:x proximity}
+.shots img{height:360px;width:auto;max-width:none;border-radius:14px;border:1px solid var(--line);scroll-snap-align:start}
+@media (max-width:600px){.shots img{height:300px}}

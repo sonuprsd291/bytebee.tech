@@ -11,6 +11,7 @@ while ( have_posts() ) :
 	$t       = rawurlencode( wp_strip_all_tags( get_the_title() ) );
 	?>
 	<article <?php post_class(); ?>>
+		<div class="a-top<?php echo has_post_thumbnail() ? ' has-pic' : ''; ?>">
 		<header class="on-dark a-head">
 			<div class="wrap">
 				<div class="inner enter">
@@ -29,11 +30,12 @@ while ( have_posts() ) :
 
 		<?php if ( has_post_thumbnail() ) : ?>
 			<div class="a-hero">
-				<div class="wrap"><?php the_post_thumbnail( 'full', array( 'loading' => 'eager', 'fetchpriority' => 'high', 'alt' => (string) get_post_meta( get_post_thumbnail_id(), '_wp_attachment_image_alt', true ), 'sizes' => '(max-width: 1320px) 100vw, 1280px' ) ); ?>
+				<div class="wrap"><?php the_post_thumbnail( 'full', array( 'loading' => 'eager', 'fetchpriority' => 'high', 'alt' => (string) get_post_meta( get_post_thumbnail_id(), '_wp_attachment_image_alt', true ), 'sizes' => '(max-width: 1100px) 100vw, 640px' ) ); ?>
 				<?php $caption = wp_get_attachment_caption( get_post_thumbnail_id() ); if ( $caption ) : ?><p class="wrap-caption"><?php echo wp_kses_post( $caption ); ?></p><?php endif; ?>
 				</div>
 			</div>
 		<?php endif; ?>
+		</div>
 
 		<div class="wrap a-body">
 			<aside class="a-aside">
