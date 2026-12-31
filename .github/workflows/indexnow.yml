@@ -1,0 +1,30 @@
+name: IndexNow
+
+# Tells Bing, Yandex and other IndexNow engines to revisit the whole site. Runs when daily/indexnow.txt changes.
+# Google does not take part in IndexNow. New posts are already announced by the theme when they go live.
+on:
+  push:
+    branches: [main]
+    paths: ['daily/indexnow.txt']
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send every URL in the sitemap
+        run: |
+          python3 - <<'P'
+          import json, re, urllib.request
+          S = 'https://bytebee.tech/'; K = 'b731662158df521997e68b1ef4edf91e'
+          UA = {'User-Agent': 'Mozilla/5.0 (compatible; ByteBeePublisher)'}
+          get = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40).read().decode()
+          urls = [u for m in re.findall(r'<loc>([^<]+)', get(S + 'wp-sitemap.xml')) if 'users' not in m for u in re.findall(r'<loc>([^<]+)', get(m))]
+          assert get(S + K + '.txt').strip() == K, 'key file is not readable'
+          body = json.dumps({'host': 'bytebee.tech', 'key': K, 'keyLocation': S + K + '.txt', 'urlList': urls}).encode()
+          r = urllib.request.urlopen(urllib.request.Request('https://api.indexnow.org/indexnow', data=body, headers={'Content-Type': 'application/json; charset=utf-8'}), timeout=40)
+          print(f'::notice title=indexnow::{r.status} for {len(urls)} URLs')
+          P
