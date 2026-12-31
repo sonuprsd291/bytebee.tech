@@ -31,7 +31,7 @@ while ( have_posts() ) :
 
 		<?php if ( has_post_thumbnail() ) : ?>
 			<div class="a-hero">
-				<div class="wrap"><?php the_post_thumbnail( 'full', array( 'loading' => 'eager', 'fetchpriority' => 'high', 'alt' => '', 'sizes' => '(max-width: 1320px) 100vw, 1280px' ) ); ?>
+				<div class="wrap"><?php the_post_thumbnail( 'full', array( 'loading' => 'eager', 'fetchpriority' => 'high', 'alt' => (string) get_post_meta( get_post_thumbnail_id(), '_wp_attachment_image_alt', true ), 'sizes' => '(max-width: 1320px) 100vw, 1280px' ) ); ?>
 				<?php $caption = wp_get_attachment_caption( get_post_thumbnail_id() ); if ( $caption ) : ?><p class="wrap-caption"><?php echo wp_kses_post( $caption ); ?></p><?php endif; ?>
 				</div>
 			</div>
@@ -60,6 +60,7 @@ while ( have_posts() ) :
 
 			<div>
 				<div class="prose"><?php echo $content; // phpcs:ignore -- filtered post content. ?></div>
+				<?php echo function_exists( 'bytebee_related_list' ) ? bytebee_related_list( get_the_ID() ) : ''; // phpcs:ignore ?>
 
 				<?php $follow = bytebee_follow_buttons(); if ( $follow ) : ?>
 					<aside class="follow-box">

@@ -154,3 +154,86 @@ add_filter( 'application_password_is_api_request', function ( $is_api ) {
 	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? $_SERVER['REQUEST_METHOD'] : '';
 	return $is_api || ( 'GET' === $method && preg_match( '#^/wp-json/google-site-kit/v1/(modules/search-console/data/searchanalytics|core/user/data/authentication)/?$#', $path ) );
 } );
+
+/* ---- Keep thin archive pages out of search results. Links on them still count. ---- */
+add_filter( 'wp_robots', function ( $robots ) {
+	if ( is_date() || is_attachment() || ( is_tag() && (int) get_queried_object()->count < 3 ) ) {
+		$robots['noindex'] = true;
+		$robots['follow']  = true;
+	}
+	return $robots;
+} );
+add_filter( 'wp_sitemaps_taxonomies', function ( $taxonomies ) {
+	unset( $taxonomies['post_tag'] );
+	return $taxonomies;
+} );
+
+/* ---- Related stories: the closest matches by wording, then a rotation so that every post gets linked. ---- */
+function bytebee_words( $text ) {
+	$text = strtolower( remove_accents( html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES, 'UTF-8' ) ) );
+	$skip = array( 'the', 'and', 'for', 'you', 'your', 'what', 'why', 'how', 'when', 'that', 'this', 'with', 'from', 'before', 'after', 'are', 'was', 'not', 'may', 'can', 'one', 'who', 'buy', 'india', 'best', 'price', 'really', 'here', 'does', 'have', 'has', 'its', 'than', 'more', 'most', 'should', 'changes', 'under', 'check', 'date', 'without', 'out', 'only', 'two', 'first', 'even', 'opinion', '2026', '2027' );
+	$out  = array();
+	foreach ( preg_split( '/[^a-z0-9]+/', $text ) as $w ) {
+		if ( strlen( $w ) > 3 && 's' === substr( $w, -1 ) && 'ss' !== substr( $w, -2 ) ) {
+			$w = substr( $w, 0, -1 );
+		}
+		if ( ( strlen( $w ) > 2 || 'ai' === $w ) && ! in_array( $w, $skip, true ) ) {
+			$out[ $w ] = 1;
+		}
+	}
+	return array_keys( $out );
+}
+
+function bytebee_related_ids( $post_id, $limit = 4 ) {
+	$ids = get_posts( array( 'numberposts' => 300, 'fields' => 'ids', 'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ), 'post_status' => 'publish' ) );
+	$at  = array_search( (int) $post_id, $ids, true );
+	if ( false === $at || count( $ids ) < 2 ) {
+		return array();
+	}
+	_prime_post_caches( $ids, true, true );
+	$words = array();
+	$seen  = array();
+	foreach ( $ids as $id ) {
+		$words[ $id ] = bytebee_words( get_the_title( $id ) . ' ' . get_post_meta( $id, 'bytebee_focus_keyword', true ) );
+		foreach ( $words[ $id ] as $w ) {
+			$seen[ $w ] = isset( $seen[ $w ] ) ? $seen[ $w ] + 1 : 1;
+		}
+	}
+	$mine  = wp_get_post_categories( $post_id );
+	$score = array();
+	foreach ( $ids as $id ) {
+		if ( $id === (int) $post_id ) {
+			continue;
+		}
+		$s = 0;
+		foreach ( array_intersect( $words[ $post_id ], $words[ $id ] ) as $w ) {
+			$s += log( count( $ids ) / $seen[ $w ] );
+		}
+		if ( $s > 0 ) {
+			$score[ $id ] = $s + 0.3 * count( array_intersect( $mine, wp_get_post_categories( $id ) ) );
+		}
+	}
+	arsort( $score );
+	$pick = array_slice( array_keys( $score ), 0, max( 1, $limit - 2 ) );
+	/* Rotation: the next older posts that share a topic, starting again from the newest at the end. */
+	$ring = array_merge( array_slice( $ids, $at + 1 ), array_slice( $ids, 0, $at ) );
+	foreach ( array( true, false ) as $same_topic ) {
+		foreach ( $ring as $id ) {
+			if ( count( $pick ) >= $limit ) {
+				break 2;
+			}
+			if ( ! in_array( $id, $pick, true ) && ( ! $same_topic || array_intersect( $mine, wp_get_post_categories( $id ) ) ) ) {
+				$pick[] = $id;
+			}
+		}
+	}
+	return $pick;
+}
+
+function bytebee_related_list( $post_id ) {
+	$items = '';
+	foreach ( bytebee_related_ids( $post_id ) as $id ) {
+		$items .= sprintf( '<li><a href="%s">%s</a></li>', esc_url( get_permalink( $id ) ), esc_html( wp_strip_all_tags( get_the_title( $id ) ) ) );
+	}
+	return $items ? '<nav class="prose related" aria-labelledby="related-h"><h2 id="related-h">' . esc_html__( 'Related stories', 'bytebee' ) . '</h2><ul>' . $items . '</ul></nav>' : '';
+}

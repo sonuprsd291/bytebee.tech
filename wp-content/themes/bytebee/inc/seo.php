@@ -9,6 +9,11 @@ function bytebee_seo_plugin_active() {
 	return defined( 'AIOSEO_VERSION' ) || defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'SEOPRESS_VERSION' ) || class_exists( 'The_SEO_Framework\Load' );
 }
 
+/** A scheduled post is last edited before it goes live, so never report a change older than the publish date. */
+function bytebee_modified() {
+	return get_post_time( 'U', true ) > get_post_modified_time( 'U', true ) ? get_the_date( 'c' ) : get_the_modified_date( 'c' );
+}
+
 function bytebee_description() {
 	if ( is_front_page() ) {
 		$text = get_bloginfo( 'description' ) ? get_bloginfo( 'description' ) : bytebee_mod( 'bytebee_hero_text', 'Phone launches, India prices, reviews and plain-language tech explainers for buyers in India.' );
@@ -68,7 +73,7 @@ add_action( 'wp_head', function () {
 	}
 	if ( is_single() ) {
 		printf( "<meta property=\"article:published_time\" content=\"%s\">\n", esc_attr( get_the_date( 'c' ) ) );
-		printf( "<meta property=\"article:modified_time\" content=\"%s\">\n", esc_attr( get_the_modified_date( 'c' ) ) );
+		printf( "<meta property=\"article:modified_time\" content=\"%s\">\n", esc_attr( bytebee_modified() ) );
 	}
 
 	$org = array(
@@ -101,7 +106,7 @@ add_action( 'wp_head', function () {
 			'headline'         => wp_strip_all_tags( get_the_title() ),
 			'description'      => $desc,
 			'datePublished'    => get_the_date( 'c' ),
-			'dateModified'     => get_the_modified_date( 'c' ),
+			'dateModified'     => bytebee_modified(),
 			'mainEntityOfPage' => get_permalink(),
 			'author'           => array( '@type' => 'Person', 'name' => get_the_author_meta( 'display_name', get_post_field( 'post_author' ) ), 'url' => get_author_posts_url( (int) get_post_field( 'post_author' ) ) ),
 			'publisher'        => array( '@id' => home_url( '/#org' ) ),
