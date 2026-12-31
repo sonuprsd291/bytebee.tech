@@ -44,7 +44,7 @@ function bytebee_drop_builder_assets() {
 	if ( is_admin() ) {
 		return;
 	}
-	$needles = array( '/plugins/elementor', '/uploads/elementor/', '/plugins/unlimited-elements', '/plugins/metform', '/plugins/elementskit' );
+	$needles = array( '/plugins/elementor', '/uploads/elementor/', '/plugins/unlimited-elements', '/plugins/metform', '/plugins/elementskit', '/plugins/hostinger-reach/', '/plugins/wp-automatic/' ); // The last two add a form script and styles that no page here uses.
 	foreach ( array( wp_styles(), wp_scripts() ) as $deps ) {
 		foreach ( (array) $deps->queue as $handle ) {
 			$src = isset( $deps->registered[ $handle ] ) ? (string) $deps->registered[ $handle ]->src : '';

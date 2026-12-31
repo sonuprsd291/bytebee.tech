@@ -123,18 +123,42 @@ function bytebee_social_links() {
 }
 
 /** Gadget cards from inc/gadgets.php. */
-function bytebee_gadget_cards( $items ) {
+/** A small version of a media library picture and its other sizes: array( src, srcset ). Remembered for a week. */
+function bytebee_small_image( $url ) {
+	static $map = null, $new = false;
+	if ( null === $map ) {
+		$map = get_transient( 'bytebee_small_images_2' );
+		$map = is_array( $map ) ? $map : array();
+		add_action( 'shutdown', function () use ( &$map, &$new ) {
+			if ( $new ) {
+				set_transient( 'bytebee_small_images_2', $map, WEEK_IN_SECONDS );
+			}
+		} );
+	}
+	if ( ! isset( $map[ $url ] ) ) {
+		$id          = attachment_url_to_postid( $url );
+		$small       = $id ? wp_get_attachment_image_url( $id, 'medium' ) : '';
+		$map[ $url ] = array( $small ? $small : $url, $id ? (string) wp_get_attachment_image_srcset( $id, 'medium' ) : '' );
+		$new         = true;
+	}
+	return $map[ $url ];
+}
+
+function bytebee_gadget_cards( $items, $eager = 0 ) {
 	$uploads = wp_get_upload_dir();
-	foreach ( $items as $g ) {
+	foreach ( array_values( $items ) as $n => $g ) {
 		$img = preg_match( '#^https?://#', $g['image'] ) ? $g['image'] : trailingslashit( $uploads['baseurl'] ) . ltrim( $g['image'], '/' );
+		list( $img, $set ) = bytebee_small_image( $img );
 		printf(
-			'<a class="gadget" href="%1$s" target="_blank" rel="sponsored noopener"><div class="gadget-img"><img src="%2$s" alt="%3$s" loading="lazy" decoding="async" width="400" height="400"></div><div class="gadget-body"><p class="gadget-name">%4$s</p><div class="gadget-foot"><span class="gadget-price">%5$s</span><span class="gadget-store">%6$s</span></div></div></a>',
+			'<a class="gadget" href="%1$s" target="_blank" rel="sponsored noopener"><div class="gadget-img"><img src="%2$s"%7$s alt="%3$s" %8$s decoding="async" width="400" height="400"></div><div class="gadget-body"><p class="gadget-name">%4$s</p><div class="gadget-foot"><span class="gadget-price">%5$s</span><span class="gadget-store">%6$s</span></div></div></a>',
 			esc_url( $g['url'] ),
 			esc_url( $img ),
 			esc_attr( $g['alt'] ),
 			esc_html( $g['name'] ),
 			esc_html( $g['price'] ),
-			esc_html( $g['store'] ? sprintf( __( 'Buy on %s', 'bytebee' ), $g['store'] ) : __( 'Buy now', 'bytebee' ) )
+			esc_html( $g['store'] ? sprintf( __( 'Buy on %s', 'bytebee' ), $g['store'] ) : __( 'Buy now', 'bytebee' ) ),
+			$set ? ' srcset="' . esc_attr( $set ) . '" sizes="(max-width: 520px) 42vw, 230px"' : '',
+			$n < $eager ? 'loading="eager"' . ( 0 === $n ? ' fetchpriority="high"' : '' ) : 'loading="lazy"'
 		);
 	}
 }

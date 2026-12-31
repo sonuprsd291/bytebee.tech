@@ -108,7 +108,7 @@ function bytebee_social_glimpse() {
 					}
 					foreach ( $ig as $c ) {
 						printf(
-							'<div class="ig-reel"><iframe src="https://www.instagram.com/%1$s/%2$s/embed/" title="%3$s" loading="lazy" allowtransparency="true" scrolling="no"></iframe></div>',
+							'<div class="ig-reel"><iframe data-src="https://www.instagram.com/%1$s/%2$s/embed/" title="%3$s" allowtransparency="true" scrolling="no"></iframe></div>',
 							esc_attr( $c[0] ),
 							esc_attr( $c[1] ),
 							esc_attr__( 'ByteBee on Instagram', 'bytebee' )

@@ -11,7 +11,7 @@ $shown = wp_list_pluck( $top->posts, 'ID' );
 			<div class="top-grid enter">
 				<?php $top->the_post(); ?>
 				<a class="lead" href="<?php the_permalink(); ?>">
-					<?php if ( has_post_thumbnail() ) { echo bytebee_clean_thumbnail( 'bytebee-lead', array( 'loading' => 'eager', 'fetchpriority' => 'high', 'alt' => '' ) ); } // phpcs:ignore ?>
+					<?php if ( has_post_thumbnail() ) { echo bytebee_lead_picture(); } // phpcs:ignore ?>
 					<span class="badge"><?php esc_html_e( 'Top story', 'bytebee' ); ?></span>
 					<div class="lead-body">
 						<?php echo bytebee_kicker(); // phpcs:ignore ?>

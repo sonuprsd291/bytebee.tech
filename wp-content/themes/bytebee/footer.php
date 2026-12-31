@@ -7,7 +7,7 @@
 			<?php $s = bytebee_social_links(); if ( $s ) { echo '<div class="socials">' . $s . '</div>'; } // phpcs:ignore ?>
 		</div>
 		<div>
-			<h3><?php esc_html_e( 'Topics', 'bytebee' ); ?></h3>
+			<h2><?php esc_html_e( 'Topics', 'bytebee' ); ?></h2>
 			<ul>
 				<?php
 				foreach ( bytebee_top_categories() as $c ) {
@@ -17,7 +17,7 @@
 			</ul>
 		</div>
 		<div>
-			<h3><?php esc_html_e( 'ByteBee', 'bytebee' ); ?></h3>
+			<h2><?php esc_html_e( 'ByteBee', 'bytebee' ); ?></h2>
 			<?php
 			if ( has_nav_menu( 'footer' ) ) {
 				wp_nav_menu( array( 'theme_location' => 'footer', 'container' => false, 'depth' => 1 ) );

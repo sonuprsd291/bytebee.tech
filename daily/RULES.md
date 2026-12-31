@@ -42,7 +42,8 @@ The owner handed over ByteBee's SEO and traffic on 31 December 2026: do what is 
 2. Improve before adding: run analyse_page on the 3 posts with the most impressions and no clicks, or at positions 8 to 30. Rewrite what is missing (`update: yes`, `keep_image: yes`), and never invent facts, prices or tests.
 3. A post not on Google after 3 weeks: improve it, link to it from a related post, request indexing once more. If it still fails, merge it into a stronger post (ask the owner before removing a page).
 4. Choose next week's evergreen posts in the topic groups that already get impressions. Keep the order list in `daily/growth.md`.
-5. Write the numbers to `daily/growth.md` only as page counts and topics, never search data (this repository is public). Report: pages on Google, clicks and impressions against last week, what changed, what is next.
+5. Speed and design: test the homepage, one article and /gadgets/ at pagespeed.web.dev in the Claude browser on the owner's Mac (the host answers 403 to GitHub's machines). Fix a phone score under 85, LCP over 2.5 s, CLS over 0.1, and anything cropped, overlapping or hard to tap on a phone. Work without being asked; ask only before a large redesign.
+6. Write the numbers to `daily/growth.md` only as page counts and topics, never search data (this repository is public). Report: pages on Google, clicks and impressions against last week, what changed, what is next.
 
 ## Evening run (about 6:20 PM IST)
 

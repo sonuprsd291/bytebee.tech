@@ -60,6 +60,7 @@ var bar=h.querySelector('.read-progress'),body=document.querySelector('.prose');
 if(bar&&body){var f=function(){var r=body.getBoundingClientRect(),t=r.height-innerHeight*.6;bar.style.width=Math.max(0,Math.min(1,-r.top/(t>0?t:1)))*100+'%'};addEventListener('scroll',f,{passive:true});f()}
 var links=document.querySelectorAll('.toc a');
 if(links.length&&'IntersectionObserver'in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-20% 0px -70% 0px'});links.forEach(function(l){var t=document.getElementById(l.getAttribute('href').slice(1));t&&io.observe(t)})}
+var ig=document.querySelectorAll('iframe[data-src]');if(ig.length&&'IntersectionObserver'in window){var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.src=e.target.dataset.src;o.unobserve(e.target)}})},{rootMargin:'300px'});ig.forEach(function(f){o.observe(f)})}else{ig.forEach(function(f){f.src=f.dataset.src})}
 document.querySelectorAll('.yt[data-yt]').forEach(function(a){a.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey)return;e.preventDefault();var f=a.querySelector('.yt-frame'),i=document.createElement('iframe');i.src='https://www.youtube-nocookie.com/embed/'+a.dataset.yt+'?autoplay=1&rel=0&playsinline=1';i.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';i.allowFullscreen=true;i.title=a.querySelector('.yt-title').textContent;f.innerHTML='';f.appendChild(i);a.classList.add('playing')})});
 document.querySelectorAll('.copy-link').forEach(function(a){a.addEventListener('click',function(e){if(!navigator.clipboard)return;e.preventDefault();navigator.clipboard.writeText(a.href).then(function(){a.setAttribute('aria-label','Link copied');a.style.background='var(--bee)'})})});
 })();
@@ -91,4 +92,13 @@ function bytebee_clean_thumbnail( $size, $attr = array() ) {
 	$clean = (int) get_post_meta( get_the_ID(), 'bytebee_clean_image', true );
 	$image = $clean ? wp_get_attachment_image( $clean, $size, false, $attr ) : '';
 	return $image ? $image : get_the_post_thumbnail( null, $size, $attr );
+}
+
+/* Lead story picture: phones get the small 16:10 crop, larger screens the wide one. */
+function bytebee_lead_picture() {
+	$id    = (int) get_post_meta( get_the_ID(), 'bytebee_clean_image', true );
+	$id    = $id && wp_attachment_is_image( $id ) ? $id : get_post_thumbnail_id();
+	$small = wp_get_attachment_image_url( $id, 'bytebee-card' );
+	$image = wp_get_attachment_image( $id, 'bytebee-lead', false, array( 'loading' => 'eager', 'fetchpriority' => 'high', 'alt' => '' ) );
+	return $small ? '<picture><source media="(max-width: 700px)" srcset="' . esc_url( $small ) . '">' . $image . '</picture>' : $image;
 }
