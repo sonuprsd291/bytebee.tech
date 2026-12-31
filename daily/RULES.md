@@ -87,11 +87,15 @@ Put a `retag.txt` in a new post folder, one line per post: `slug: 13,19`. Nothin
 
 Put a `golive.txt` in a new post folder, one slug per line. WordPress publishes those scheduled posts immediately.
 
-## Indexing (each run, when the owner's Chrome is connected)
+## Indexing (each morning run, through the Claude browser on the owner's Mac)
 
-The owner asked on 31 December 2026 for full SEO, including Search Console, and offered their signed-in Chrome.
-- In Search Console (property bytebee.tech), open URL Inspection for each post that went live since the last run and choose Request indexing. Google limits how many a day; stop when it says so. Then do older posts that are not indexed yet.
-- First time only: submit `news-sitemap.xml` and `wp-sitemap.xml` under Sitemaps.
-- Change nothing else in Search Console. If Chrome does not answer after two tries, skip this and say so in one line of the report.
+The owner asked on 31 December 2026 for full SEO, including Search Console requests.
+- Send the work with `start_remote_control` (folder "Marketing With DBS"); that session has the built-in browser with the owner's Google sign-in. Claude in Chrome did not respond. Never type a password.
+- Use the property `https://bytebee.tech/` (this account can't open the domain property). In URL Inspection, choose Request indexing for each new post. Google accepts about 11 a day, so new posts go first, then the queue below. Stop at "Quota Exceeded".
+- Both sitemaps are already submitted (30 December). Change nothing else in Search Console.
+- If the Mac is asleep, skip this, say so in one line of the report, and do those posts next time.
 - "Related stories" under each article is automatic (inc/news-seo.php), so every new post gets links from others.
 - `daily/indexnow.txt`: change the date to send the whole sitemap to Bing and other IndexNow engines. Only needed after a sitewide change.
+
+Requested 31 December: iqoo-16s-price-in-india, how-to-clear-cache-on-iphone, how-to-delete-chatgpt-history, new-phone-rules-1-january-2027, upcoming-phones-in-india, iqoo-16-launch-date-in-india, oneplus-16-launch-date-in-india, best-phones-under-15000, best-phones-under-20000, chatgpt-vs-gemini-india, pen-drive-not-detected.
+Queue: esim-in-india, steam-deck-price-in-india, then the other posts from 30 December that are not on Google yet.
