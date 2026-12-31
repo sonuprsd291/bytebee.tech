@@ -19,7 +19,7 @@ while ( have_posts() ) :
 					<?php if ( has_excerpt() ) : ?><p class="dek"><?php echo esc_html( get_the_excerpt() ); ?></p><?php endif; ?>
 					<div class="byline">
 						<?php echo get_avatar( get_the_author_meta( 'ID' ), 40, '', '' ); ?>
-						<span><?php esc_html_e( 'By', 'bytebee' ); ?> <strong><?php the_author(); ?></strong></span>
+						<span><?php esc_html_e( 'By', 'bytebee' ); ?> <?php $about = get_page_by_path( 'about' ); ?><strong><?php if ( $about ) : ?><a href="<?php echo esc_url( get_permalink( $about ) ); ?>" rel="author"><?php the_author(); ?></a><?php else : the_author(); endif; ?></strong></span>
 						<span aria-hidden="true">·</span>
 						<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date( 'j F Y' ) ); ?></time>
 						<span aria-hidden="true">·</span>

@@ -189,7 +189,19 @@ def golive(folder):
         now = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30, seconds=-5)).strftime('%Y-%m-%dT%H:%M:%S')
         p = call(f"posts/{r[0]['id']}", {'status': 'publish', 'date': now}); note('notice', f"{slug} {p['status']} {p['date']}")
 
+def page(folder):
+    """A folder with page.html (header: title, slug) creates or updates a WordPress page."""
+    m = re.match(r'<!--\n(.*?)\n-->\n(.*)', open(f'{folder}/page.html', encoding='utf8').read(), re.S)
+    head = dict(l.split(': ', 1) for l in m[1].split('\n')); slug = head['slug']
+    blocks = re.findall(r'<h2>.*?</h2>|<p>.*?</p>|<ul>.*?</ul>', m[2], re.S)
+    assert re.sub(r'\s', '', ''.join(blocks)) == re.sub(r'\s', '', m[2]), f'{slug}: markup the converter does not know'
+    old = call(f'pages?slug={slug}&status=publish,draft,private&context=edit')
+    if old and old[0]['status'] == 'publish' and head.get('update') != 'yes': return note('notice', f"page {slug} already live, left alone")
+    p = call(f"pages/{old[0]['id']}" if old else 'pages', {'title': head['title'], 'slug': slug, 'status': 'publish', 'comment_status': 'closed', 'content': '\n\n'.join(block(b, {}) for b in blocks)})
+    s, _ = get(f"{p['link']}?check={time.time_ns()}"); note('notice' if s == 200 and p['slug'] == slug else 'error', f"page {p['link']} status={p['status']} answers {s}")
+
 def send(folder):
+    if os.path.exists(f'{folder}/page.html'): return page(folder)
     if os.path.exists(f'{folder}/golive.txt'): return golive(folder)
     if os.path.exists(f'{folder}/hooks.txt'): return hooks(folder)
     if os.path.exists(f'{folder}/retag.txt'): return retag(folder)
@@ -243,7 +255,7 @@ if __name__ == '__main__':
         except urllib.error.HTTPError: pass
         except OSError as e: note('error', f'this machine cannot reach the site ({e}): re-run the failed job'); sys.exit(1)
     for f in [x for x in a if not x.startswith('--')]:
-        if not os.path.exists(f'{f}/article.html') and (check or not any(os.path.exists(f'{f}/{x}.txt') for x in ('retag', 'golive', 'hooks'))): continue
+        if not os.path.exists(f'{f}/article.html') and (check or (not any(os.path.exists(f'{f}/{x}.txt') for x in ('retag', 'golive', 'hooks')) and not os.path.exists(f'{f}/page.html'))): continue
         try:
             if check:
                 h, b, e = load(f); print('BAD ' if e else 'ok  ', f, e); bad += bool(e)

@@ -110,3 +110,7 @@ The owner asked on 31 December 2026 for full SEO, including Search Console reque
 Requested 31 December: iqoo-16s-price-in-india, how-to-clear-cache-on-iphone, how-to-delete-chatgpt-history, new-phone-rules-1-january-2027, upcoming-phones-in-india, iqoo-16-launch-date-in-india, oneplus-16-launch-date-in-india, best-phones-under-15000, best-phones-under-20000, chatgpt-vs-gemini-india, pen-drive-not-detected.
 Already on Google (checked 31 December): home, iqoo-16s-price-in-india, iqoo-16-launch-date-in-india, pen-drive-not-detected, the USB, Chipolo and Walmart posts.
 Queue: esim-in-india, steam-deck-price-in-india, then the other posts that the Marketing Hub shows as not indexed (client "ByteBee": check_pages, index_coverage show=not_indexed; the owner allows the Hub with no restriction). Check new posts there before choosing what to request.
+
+## About and Contact pages
+
+`daily/posts/<name>/page.html` (header: `title`, `slug`, and `update: yes` to change a live page) creates a WordPress page. The byline and article data point to /about/. Keep its statements true: no hands-on claims unless an article says so, AI tools are disclosed, public contact is bytebee.tech291@gmail.com.

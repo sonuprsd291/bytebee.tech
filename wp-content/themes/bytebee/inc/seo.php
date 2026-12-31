@@ -81,6 +81,8 @@ add_action( 'wp_head', function () {
 		'@id'   => home_url( '/#org' ),
 		'name'  => get_bloginfo( 'name' ),
 		'url'   => home_url( '/' ),
+		'email' => 'bytebee.tech291@gmail.com',
+		'sameAs' => array( 'https://www.youtube.com/@bytebee_tech', 'https://www.instagram.com/bytebee.tech/' ),
 	);
 	if ( has_custom_logo() ) {
 		$org['logo'] = wp_get_attachment_image_url( get_theme_mod( 'custom_logo' ), 'full' );
@@ -108,7 +110,7 @@ add_action( 'wp_head', function () {
 			'datePublished'    => get_the_date( 'c' ),
 			'dateModified'     => bytebee_modified(),
 			'mainEntityOfPage' => get_permalink(),
-			'author'           => array( '@type' => 'Person', 'name' => get_the_author_meta( 'display_name', get_post_field( 'post_author' ) ), 'url' => get_author_posts_url( (int) get_post_field( 'post_author' ) ) ),
+			'author'           => array( '@type' => 'Person', 'name' => get_the_author_meta( 'display_name', get_post_field( 'post_author' ) ), 'url' => get_page_by_path( 'about' ) ? get_permalink( get_page_by_path( 'about' ) ) : get_author_posts_url( (int) get_post_field( 'post_author' ) ) ),
 			'publisher'        => array( '@id' => home_url( '/#org' ) ),
 		);
 		if ( $image ) {
