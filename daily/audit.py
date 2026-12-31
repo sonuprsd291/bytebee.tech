@@ -37,7 +37,16 @@ def page(u):
         if t.startswith('http'): L[t] = (re.search(r'rel="([^"]*)"', a) or [0, ''])[1]
     return r, L
 
-def run():
+def pages():
+    out = {n: re.sub(r'<script.*?</script>|<!--.*?-->', '', fetch(S + u)[2], flags=re.S) for n, u in {'home': '/', 'guide': '/how-to-check-battery-health-android/', 'buy': '/best-power-bank-20000mah/', 'old': '/best-controller-under-2000-evofox-one-s-review/', 'cat': '/category/tech/', 'gadgets': '/gadgets/', 'apps': '/apps/', 'search': '/?s=iphone', 'none': '/nothing-here/'}.items()}
+    give(out)
+
+def give(out):
+    subprocess.run(['openssl', 'smime', '-encrypt', '-binary', '-aes256', '-outform', 'DER', '-out', '/tmp/sheet.bin', 'daily/search/reader.pem'], input=__import__('lzma').compress(json.dumps(out).encode()), check=True)
+    open('/tmp/sheet.b64', 'w').write(base64.b64encode(open('/tmp/sheet.bin', 'rb').read()).decode()); P.note('notice', 'audit finished')
+
+def run(what=''):
+    if 'pages' in what: return pages()
     urls = []
     _, _, x, _ = fetch(S + '/wp-sitemap.xml')
     for m in re.findall(r'<loc>(.*?)</loc>', x): urls += re.findall(r'<loc>(.*?)</loc>', fetch(m)[2])
@@ -92,5 +101,4 @@ def run():
         out['updates'] = json.load(urllib.request.urlopen(urllib.request.Request(f'{S}/wp-json/wp-site-health/v1/tests/background-updates', headers=h), timeout=60))['description']
     except Exception as e: out['updates'] = str(e)
     out['snap'] = [re.findall(r'"(/products/[^"?]+)', fetch('https://techiestore.in/search?q=snapstand')[2])[:20], re.findall(r'href="([^"]*snap[^"]*)"', fetch('https://techiestore.in/?s=snapstand&post_type=product')[2], re.I)[:10]]
-    subprocess.run(['openssl', 'smime', '-encrypt', '-binary', '-aes256', '-outform', 'DER', '-out', '/tmp/sheet.bin', 'daily/search/reader.pem'], input=__import__('gzip').compress(json.dumps(out).encode()), check=True)
-    open('/tmp/sheet.b64', 'w').write(base64.b64encode(open('/tmp/sheet.bin', 'rb').read()).decode()); P.note('notice', 'audit finished')
+    give(out)

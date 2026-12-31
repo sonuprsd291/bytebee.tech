@@ -52,12 +52,15 @@ add_action( 'wp_head', function () {
 	if ( $desc ) {
 		printf( "<meta name=\"description\" content=\"%s\">\n", esc_attr( $desc ) );
 	}
-	if ( ( is_category() || is_tag() || is_front_page() ) && ! is_page() && ! is_paged() && $url && ! is_wp_error( $url ) ) {
+	remove_action( 'wp_head', 'rel_canonical' );
+	if ( ( is_singular() || is_front_page() ) && ! is_404() && $url ) {
+		printf( "<link rel=\"canonical\" href=\"%s\">\n", esc_url( $url ) );
+	} elseif ( ( is_category() || is_tag() ) && ! is_paged() && $url && ! is_wp_error( $url ) ) {
 		printf( "<link rel=\"canonical\" href=\"%s\">\n", esc_url( $url ) );
 	}
 	$og = array(
 		'og:site_name'   => get_bloginfo( 'name' ),
-		'og:locale'      => get_locale(),
+		'og:locale'      => 'en_IN',
 		'og:type'        => is_single() ? 'article' : 'website',
 		'og:title'       => is_single() ? wp_strip_all_tags( get_the_title() ) : $title,
 		'og:description' => $desc,
@@ -124,7 +127,7 @@ add_action( 'wp_head', function () {
 		if ( $keyword ) {
 			$article['keywords'] = $keyword;
 		}
-		$article['inLanguage']          = str_replace( '_', '-', get_locale() );
+		$article['inLanguage']          = 'en-IN';
 		$article['isAccessibleForFree'] = true;
 		$graph[] = $article;
 	}
@@ -138,3 +141,39 @@ add_action( 'wp_head', function () {
 	}
 	printf( "<script type=\"application/ld+json\">%s</script>\n", wp_json_encode( array( '@context' => 'https://schema.org', '@graph' => $graph ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) );
 }, 2 );
+
+/* The site is written in Indian English for readers in India. */
+add_filter( 'language_attributes', function ( $attrs ) {
+	return is_admin() ? $attrs : preg_replace( '/lang="[^"]*"/', 'lang="en-IN"', $attrs );
+} );
+
+/* One author, one author page: /about/. The archive address also showed the account name. */
+add_filter( 'author_link', function ( $link ) {
+	$about = get_page_by_path( 'about' );
+	return $about ? get_permalink( $about ) : $link;
+} );
+add_action( 'template_redirect', function () {
+	if ( ( is_author() || isset( $_GET['author'] ) ) && ! is_admin() && get_page_by_path( 'about' ) ) { // phpcs:ignore
+		wp_safe_redirect( get_permalink( get_page_by_path( 'about' ) ), 301 );
+		exit;
+	}
+}, 1 );
+add_filter( 'wp_sitemaps_add_provider', function ( $provider, $name ) {
+	return 'users' === $name ? false : $provider;
+}, 10, 2 );
+
+/* ads.txt tells ad buyers that Google AdSense may sell this site's ads. The number is public in every page's ad code. */
+add_action( 'init', function () {
+	if ( '/ads.txt' === wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH ) ) { // phpcs:ignore
+		header( 'Content-Type: text/plain; charset=utf-8' );
+		echo "google.com, pub-5498366102611332, DIRECT, f08c47fec0942fa0\n";
+		exit;
+	}
+} );
+
+add_filter( 'wp_headers', function ( $headers ) {
+	$headers['X-Content-Type-Options'] = 'nosniff';
+	$headers['Referrer-Policy']        = 'strict-origin-when-cross-origin';
+	$headers['X-Frame-Options']        = 'SAMEORIGIN';
+	return $headers;
+} );

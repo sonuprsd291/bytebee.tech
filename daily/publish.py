@@ -202,7 +202,7 @@ def page(folder):
 
 def send(folder):
     if os.path.exists(f'{folder}/audit.txt'):
-        import audit; return audit.run()
+        import audit; return audit.run(open(f'{folder}/audit.txt').read())
     if os.path.exists(f'{folder}/page.html'): return page(folder)
     if os.path.exists(f'{folder}/golive.txt'): return golive(folder)
     if os.path.exists(f'{folder}/hooks.txt'): return hooks(folder)
