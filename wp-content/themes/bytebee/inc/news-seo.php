@@ -30,6 +30,8 @@ add_filter( 'document_title_parts', function ( $parts ) {
 		if ( $title ) {
 			$parts['title'] = $title;
 		}
+		/* Google prints the site name on its own line, so the title keeps its full width. */
+		unset( $parts['site'] );
 	}
 	return $parts;
 } );
