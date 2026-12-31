@@ -86,3 +86,12 @@ Put a `retag.txt` in a new post folder, one line per post: `slug: 13,19`. Nothin
 ## Publish scheduled posts at once
 
 Put a `golive.txt` in a new post folder, one slug per line. WordPress publishes those scheduled posts immediately.
+
+## Indexing (each run, when the owner's Chrome is connected)
+
+The owner asked on 31 December 2026 for full SEO, including Search Console, and offered their signed-in Chrome.
+- In Search Console (property bytebee.tech), open URL Inspection for each post that went live since the last run and choose Request indexing. Google limits how many a day; stop when it says so. Then do older posts that are not indexed yet.
+- First time only: submit `news-sitemap.xml` and `wp-sitemap.xml` under Sitemaps.
+- Change nothing else in Search Console. If Chrome does not answer after two tries, skip this and say so in one line of the report.
+- "Related stories" under each article is automatic (inc/news-seo.php), so every new post gets links from others.
+- `daily/indexnow.txt`: change the date to send the whole sitemap to Bing and other IndexNow engines. Only needed after a sitewide change.
