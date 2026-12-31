@@ -210,6 +210,8 @@ def titles(folder):
 
 def send(folder):
     if os.path.exists(f'{folder}/titles.txt'): return titles(folder)
+    if os.path.exists(f'{folder}/cleanup.txt'):
+        import cleanup; return cleanup.run(open(f'{folder}/cleanup.txt').read())
     if os.path.exists(f'{folder}/audit.txt'):
         import audit; return audit.run(open(f'{folder}/audit.txt').read())
     if os.path.exists(f'{folder}/page.html'): return page(folder)
@@ -266,7 +268,7 @@ if __name__ == '__main__':
         except urllib.error.HTTPError: pass
         except OSError as e: note('error', f'this machine cannot reach the site ({e}): re-run the failed job'); sys.exit(1)
     for f in [x for x in a if not x.startswith('--')]:
-        if not os.path.exists(f'{f}/article.html') and (check or (not any(os.path.exists(f'{f}/{x}.txt') for x in ('retag', 'golive', 'hooks', 'audit', 'titles')) and not os.path.exists(f'{f}/page.html'))): continue
+        if not os.path.exists(f'{f}/article.html') and (check or (not any(os.path.exists(f'{f}/{x}.txt') for x in ('retag', 'golive', 'hooks', 'audit', 'titles', 'cleanup')) and not os.path.exists(f'{f}/page.html'))): continue
         try:
             if check:
                 h, b, e = load(f); print('BAD ' if e else 'ok  ', f, e); bad += bool(e)
