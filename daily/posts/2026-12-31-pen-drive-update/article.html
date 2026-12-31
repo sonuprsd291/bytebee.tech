@@ -1,0 +1,80 @@
+<!--
+title: Pen Drive Not Detected? Try This Before You Click Format
+seo_title: Pen Drive Not Detected? Fix It Without Losing Files
+slug: pen-drive-not-detected
+cats: 15,16
+kw: pen drive not detected
+excerpt: Pen drive not detected or not showing in your laptop? Check Disk Management, add a drive letter, and know when to stop so that you do not lose files.
+status: publish
+image: image.jpg
+alt: Black pen drive with a metal USB connector on a yellow background
+caption: Illustration by ByteBee. Not an actual product design.
+update: yes
+keep_image: yes
+-->
+<aside data-label="Windows wants to format it?">Click Cancel. Your files may still be there, and formatting is the step that makes them hard to get back.</aside>
+<p><strong>If your pen drive is not detected, first try another port and another computer, then open Disk Management to see whether Windows can find it.</strong> A drive that appears there but not in File Explorer often needs only a drive letter. If it appears nowhere, the drive itself may be dead.</p>
+<h2>Start with the easy checks</h2>
+<ol>
+<li>Plug it straight into the laptop, not into a hub.</li>
+<li>Try a second port.</li>
+<li>Try a second computer or a TV.</li>
+<li>Look for a light on the drive, and feel whether it gets warm.</li>
+</ol>
+<p>If it works elsewhere, the drive is fine and the problem is in your PC. Our <a href="/if-your-usb-device-keeps-disconnecting-isolate-the-port-before-you-buy-a-replacement/">USB two-swap test</a> shows how to find a bad port.</p>
+<h3>Using a desktop, a hub or an old cable?</h3>
+<p>Front ports on a desktop and hubs without their own power can give a drive too little power. Use a port on the back of the PC. If the drive appears for a while and then vanishes, Windows may be switching the port off to save power. Our USB guide above shows where to turn that off.</p>
+<h2>Look in Disk Management</h2>
+<p>Right-click the Start button and choose Disk Management. Find the drive by its size, and be careful not to touch your main disk.</p>
+<table><thead><tr><th>What you see</th><th>What it means</th><th>What to do</th></tr></thead><tbody>
+<tr><td>Healthy, but no letter</td><td>Windows forgot to name it</td><td>Add a drive letter</td></tr>
+<tr><td>RAW</td><td>The file system is damaged</td><td>Recover the files first, then format</td></tr>
+<tr><td>Unallocated</td><td>The partition is gone</td><td>Recover the files first, then make a new volume</td></tr>
+<tr><td>No Media</td><td>The memory chip is not answering</td><td>Usually a dead drive</td></tr>
+<tr><td>Not listed</td><td>Windows cannot see it</td><td>Check the driver, then suspect the drive</td></tr>
+</tbody></table>
+<h2>Add a drive letter</h2>
+<ol>
+<li>Right-click the drive's volume in Disk Management.</li>
+<li>Choose <strong>Change Drive Letter and Paths</strong>.</li>
+<li>Click Add, choose a letter such as P, and click OK.</li>
+</ol>
+<p>This does not delete anything. The same steps are recommended in <a href="https://techcommunity.microsoft.com/discussions/windows11/usb-drive-not-visible-in-file-explorer/4361905/replies/4361921">Microsoft's community forum</a>.</p>
+<h2>What the error message is telling you</h2>
+<table><thead><tr><th>Message</th><th>Likely meaning</th><th>Next step</th></tr></thead><tbody>
+<tr><td>"You need to format the disk before you can use it"</td><td>Windows cannot read the file system</td><td>Cancel, then see "If the files matter"</td></tr>
+<tr><td>"Please insert a disk into the drive"</td><td>Windows sees the controller but not the storage</td><td>Check for No Media in Disk Management</td></tr>
+<tr><td>"USB device not recognized"</td><td>The connection failed before Windows could identify the drive</td><td>Another port, then the driver</td></tr>
+<tr><td>"The disk is write-protected"</td><td>A lock switch, or a failing drive protecting itself</td><td>Check for a switch, then copy your files off</td></tr>
+</tbody></table>
+<h2>Reinstall the driver</h2>
+<ol>
+<li>Open Device Manager with the pen drive plugged in.</li>
+<li>Expand Disk drives and Universal Serial Bus controllers.</li>
+<li>Right-click the pen drive, or any entry with a yellow mark, and choose Uninstall device.</li>
+<li>Unplug the drive, restart, and plug it in again.</li>
+</ol>
+<h2>If the files matter</h2>
+<ul>
+<li>Stop using the drive. Every new file can overwrite an old one.</li>
+<li>Do not run a format, and do not save recovered files to the same drive.</li>
+<li>Try a recovery program from a known company, and look at the free preview before you pay.</li>
+<li>For business records or family photos that exist nowhere else, go to a data recovery service. Ask for the price before they open it.</li>
+</ul>
+<h2>If the files do not matter</h2>
+<p>In Disk Management, right-click the volume, choose Format and select <strong>exFAT</strong>. It works on Windows, Mac and most recent TVs. For an older TV or car stereo, FAT32 is safer.</p>
+<h2>It works on the laptop but not on the TV</h2>
+<p>The TV may not read the drive's format. Copy the files off, format the drive as FAT32 or exFAT, and copy them back. FAT32 cannot hold a single file larger than 4GB.</p>
+<h2>Pen drive not showing on a Mac or a phone</h2>
+<p><strong>Mac:</strong> open Disk Utility and choose View, then Show All Devices. If the drive is in the list, select it and run <strong>First Aid</strong>, as <a href="https://support.apple.com/en-us/102611">Apple explains</a>. If it is not in the list, suspect the port, the adapter or the drive.</p>
+<p><strong>Android phone:</strong> the phone must support USB OTG, and some phones need OTG switched on in Settings. A drive formatted as NTFS may not open on a phone. Copy the files to a computer and use exFAT instead.</p>
+<h2>When to throw it away</h2>
+<p>Pen drives wear out. If yours disconnects while copying, shows the wrong size or needs a format every month, replace it. A new drive that shows a huge size at a tiny price is probably fake: it accepts files and then loses them.</p>
+<h2>FAQs</h2>
+<h3>Does adding a drive letter delete my files?</h3>
+<p>No. It only gives Windows a name for the drive. Formatting is the step to avoid.</p>
+<h3>Can I fix a RAW pen drive without formatting it?</h3>
+<p>Sometimes, but do not count on it. Copy the files off with a recovery program first. Then format the drive and see if it behaves.</p>
+<h3>Why does my pen drive work on one computer but not another?</h3>
+<p>The drive is probably fine. The usual reasons are a weak port, a missing drive letter, or a format the second computer cannot read.</p>
+<p>To avoid this next time, use Eject before you pull the drive out, and keep a second copy of anything important. If your laptop's ports are failing one by one, see our <a href="/best-laptop-under-50000-2026/">laptops under ₹50,000</a>.</p>

@@ -40,3 +40,4 @@
 | 31 Dec | [how-to-clear-cache-on-iphone](https://bytebee.tech/how-to-clear-cache-on-iphone/) | evergreen | scheduled 11:00 |
 | 31 Dec | [how-to-delete-chatgpt-history](https://bytebee.tech/how-to-delete-chatgpt-history/) | evergreen | scheduled 14:00 |
 | 31 Dec | [steam-deck-price-in-india](https://bytebee.tech/steam-deck-price-in-india/) | evergreen | scheduled 17:00 |
+| 31 Dec | [pen-drive-not-detected](https://bytebee.tech/pen-drive-not-detected/) | update | error messages, Mac and phone, FAQs |

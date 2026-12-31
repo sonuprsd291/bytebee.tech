@@ -28,6 +28,16 @@ ByteBee (bytebee.tech) is a gadget-news site for readers in India. The owner ask
 7. **Evergreen:** pick today's topics from the calendar's Planned rows, Search Console questions and new keyword checks. The site is new to Google, so prefer specific, low-competition questions with 300 to 5,000 searches a month over big buying terms, in related groups that link to each other. Push all of the day's posts before 8:00 AM.
 8. Add the posts to `daily/log.md` and the calendar sheet, then send one short report: today's posts with times and links, anything held as a draft and why, and which older launch posts still need official prices.
 
+## Growth review (Mondays, own scheduled run)
+
+The owner handed over ByteBee's SEO and traffic on 31 December 2026: do what is needed, report results only. Ask before spending money or anything that can't be undone. No paid links, no spam, no mass pages.
+
+1. Read a week of numbers: Hub (client "ByteBee": index_coverage, seo_rankings, seo_search_data) and `daily/search/pull.sh`. Compare with the last review in `daily/growth.md`.
+2. Improve before adding: run analyse_page on the 3 posts with the most impressions and no clicks, or at positions 8 to 30. Rewrite what is missing (`update: yes`, `keep_image: yes`), and never invent facts, prices or tests.
+3. A post not on Google after 3 weeks: improve it, link to it from a related post, request indexing once more. If it still fails, merge it into a stronger post (ask the owner before removing a page).
+4. Choose next week's evergreen posts in the topic groups that already get impressions. Keep the order list in `daily/growth.md`.
+5. Write the numbers to `daily/growth.md` only as page counts and topics, never search data (this repository is public). Report: pages on Google, clicks and impressions against last week, what changed, what is next.
+
 ## Evening run (about 6:20 PM IST)
 
 `git pull`, check that the 11 AM, 2 PM and 5 PM posts are live, repeat steps 4 to 6 for the hours since the morning, and publish one news post for 8:00 PM if a story qualifies. Log it. Report only what was published, or a problem.
@@ -87,16 +97,16 @@ Put a `retag.txt` in a new post folder, one line per post: `slug: 13,19`. Nothin
 
 Put a `golive.txt` in a new post folder, one slug per line. WordPress publishes those scheduled posts immediately.
 
-## Indexing (each morning run, through the Claude browser on the owner's Mac)
+## Indexing (daily run at about 5:20 PM IST, through the Claude browser on the owner's Mac)
 
 The owner asked on 31 December 2026 for full SEO, including Search Console requests.
 - Send the work with `start_remote_control` (folder "Marketing With DBS"); that session has the built-in browser with the owner's Google sign-in. Claude in Chrome did not respond. Never type a password.
 - Use the property `https://bytebee.tech/` (this account can't open the domain property). In URL Inspection, choose Request indexing for each new post. Google accepts about 11 a day, so new posts go first, then the queue below. Stop at "Quota Exceeded".
 - Both sitemaps are already submitted (30 December). Change nothing else in Search Console.
-- If the Mac is asleep, skip this, say so in one line of the report, and do those posts next time.
+- If the Mac is asleep, stop, and do those posts in the next run. Tell the owner only when it has failed two days in a row. The morning and evening writing runs do not do indexing.
 - "Related stories" under each article is automatic (inc/news-seo.php), so every new post gets links from others.
 - `daily/indexnow.txt`: change the date to send the whole sitemap to Bing and other IndexNow engines. Only needed after a sitewide change.
 
 Requested 31 December: iqoo-16s-price-in-india, how-to-clear-cache-on-iphone, how-to-delete-chatgpt-history, new-phone-rules-1-january-2027, upcoming-phones-in-india, iqoo-16-launch-date-in-india, oneplus-16-launch-date-in-india, best-phones-under-15000, best-phones-under-20000, chatgpt-vs-gemini-india, pen-drive-not-detected.
 Already on Google (checked 31 December): home, iqoo-16s-price-in-india, iqoo-16-launch-date-in-india, pen-drive-not-detected, the USB, Chipolo and Walmart posts.
-Queue: esim-in-india, steam-deck-price-in-india, then the other posts that the Marketing Hub shows as not indexed (client "ByteBee": check_pages, index_coverage show=not_indexed; the owner allows the Hub with no restriction). Check new posts there each morning before choosing what to request.
+Queue: esim-in-india, steam-deck-price-in-india, then the other posts that the Marketing Hub shows as not indexed (client "ByteBee": check_pages, index_coverage show=not_indexed; the owner allows the Hub with no restriction). Check new posts there before choosing what to request.
