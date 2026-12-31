@@ -121,3 +121,8 @@ Queue: esim-in-india, steam-deck-price-in-india, apps, about, contact, terms-and
 ## About and Contact pages
 
 `daily/posts/<name>/page.html` (header: `title`, `slug`, and `update: yes` to change a live page) creates a WordPress page. The byline and article data point to /about/. Keep its statements true: no hands-on claims unless an article says so, AI tools are disclosed, public contact is bytebee.tech291@gmail.com.
+
+## Titles and design (31 Dec 2026)
+- `daily/posts/<name>/titles.txt` with `slug: title` lines (60 characters or fewer) changes the Google title of live posts.
+- Phones: compact story rows with the clean picture, topic strip under the header, comments folded after "Read next". Keep tables to four short columns; words and prices must not split.
+- Privacy policy, Terms, About, Contact and Apps are edited in `daily/posts/page-*/page.html`. Update the privacy policy when a new tracking or embed service is added.
