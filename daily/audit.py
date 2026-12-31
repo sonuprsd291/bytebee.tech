@@ -17,9 +17,9 @@ def page(u):
     st, final, h, hd = fetch(u); r = {'u': u.replace(S, ''), 'st': st}
     if st != 200: return r, {}
     g = lambda p: (re.search(p, h, re.S | re.I) or [None, ''])[1]
-    main = g(r'<main[^>]*>(.*?)</main>'); prose = g(r'<div class="(?:[^"]*\s)?prose[^"]*">(.*?)</div>\s*(?:<|$)') or main
+    main = g(r'<main[^>]*>(.*?)</main>'); prose = g(r'<div class="(?:[^"]*\s)?prose[^"]*">(.*?)(?:<section class="related|<aside class="follow-box|<footer|</main>)') or main
     text = html.unescape(re.sub(r'<(script|style).*?</\1>|<[^>]+>', ' ', prose, flags=re.S))
-    r.update(title=html.unescape(g(r'<title>(.*?)</title>')), desc=len(html.unescape(g(r'<meta name="description" content="(.*?)"'))), canon=g(r'rel="canonical" href="(.*?)"').replace(S, ''),
+    r.update(title=html.unescape(g(r'<title>(.*?)</title>')), desc=len(html.unescape(g(r'<meta name="description" content="(.*?)"'))), canon=g(r'''<link[^>]*rel=["']canonical["'][^>]*href=["'](.*?)["']''').replace(S, ''),
              robots=g(r"<meta name=['\"]robots['\"] content=['\"](.*?)['\"]"), h1=len(re.findall(r'<h1', h)), words=len(text.split()), og='og:image' in h)
     types = []
     for j in re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', h, re.S):
@@ -55,7 +55,7 @@ def run():
     with ThreadPoolExecutor(6) as ex: K = list(ex.map(link, todo))
     out['links'] = len(K); out['bad'] = [[l, s, src[l][:4]] for l, s, f in K if s != 200]
     out['moved'] = [[l, f] for l, s, f in K if s == 200 and l.startswith(S) and f.rstrip('/') != l.rstrip('/')]
-    out['shop'] = [[l[:140], rel[l], f[:140], src[l][:2]] for l, s, f in K if re.search(r'amazon|amzn|flipkart|meesho|techiestore|shorturl|mivi|headphonezone', l)]
+    out['shop'] = [[l[:140], rel[l], f[:140], src[l][:2], (re.search(r'[?&]tag=([^&]+)', f) or [0, ''])[1]] for l, s, f in K if re.search(r'amazon|amzn|flipkart|meesho|techiestore|shorturl|mivi|headphonezone', l)]
     inb = collections.Counter(); 
     for r, L in R:
         for l in L:
@@ -83,5 +83,14 @@ def run():
             h = dict(P.UA, Authorization='Basic ' + base64.b64encode(f"{P.os.environ['WP_USER']}:{P.os.environ['WP_APP_PASSWORD']}".encode()).decode())
             d = json.load(urllib.request.urlopen(urllib.request.Request(f'{S}/wp-json/wp-site-health/v1/tests/{t}', headers=h), timeout=60)); out['health ' + t] = [d['status'], d['label']]
         except Exception as e: out['health ' + t] = str(e)
+    hh = fetch(S + '/')[2]; out['ids'] = sorted(set(re.findall(r'ca-pub-\d+|GT-\w+|G-[A-Z0-9]{8,}|AW-\d+', hh))); out['head'] = re.sub(r'<(style|script)[^>]*>.*?</\1>', '', fetch(S + '/gan-charger/')[2].split('</head>')[0], flags=re.S)[:5000]
+    out['old'] = {x: [(y['title']['raw'], y['content']['raw'], y['meta'].get('bytebee_seo_title')) for y in api(f'posts?slug={x}&context=edit')] for x in ('best-laptop-under-50000-2026', 'best-controller-under-2000-evofox-one-s-review', 'walmart-adds-apple-pay-and-google-pay-tap-to-pay-by-late-2026', 'chipolo-pop-drops-to-23-20-on-amazon-lowest-price-ever-for-a-cross-platform-bluetooth-tracker')}
+    out['privacy'] = [y['content']['raw'] for y in api('pages?slug=privacy-policy&context=edit')]
+    c = api('comments?status=hold&context=edit'); out['held'] = [[x['content']['raw'][:300], x['link'], x['date']] for x in c] if isinstance(c, list) else c
+    try:
+        h = dict(P.UA, Authorization='Basic ' + base64.b64encode(f"{P.os.environ['WP_USER']}:{P.os.environ['WP_APP_PASSWORD']}".encode()).decode())
+        out['updates'] = json.load(urllib.request.urlopen(urllib.request.Request(f'{S}/wp-json/wp-site-health/v1/tests/background-updates', headers=h), timeout=60))['description']
+    except Exception as e: out['updates'] = str(e)
+    out['snap'] = [re.findall(r'"(/products/[^"?]+)', fetch('https://techiestore.in/search?q=snapstand')[2])[:20], re.findall(r'href="([^"]*snap[^"]*)"', fetch('https://techiestore.in/?s=snapstand&post_type=product')[2], re.I)[:10]]
     subprocess.run(['openssl', 'smime', '-encrypt', '-binary', '-aes256', '-outform', 'DER', '-out', '/tmp/sheet.bin', 'daily/search/reader.pem'], input=__import__('gzip').compress(json.dumps(out).encode()), check=True)
     open('/tmp/sheet.b64', 'w').write(base64.b64encode(open('/tmp/sheet.bin', 'rb').read()).decode()); P.note('notice', 'audit finished')
