@@ -2,6 +2,12 @@
 
 ByteBee (bytebee.tech) is a gadget-news site for readers in India. The owner asked for **4 to 5 articles a day** (30 December 2026). Each day's articles are written that same day, not in bulk.
 
+
+## Owner's standing rules (31 December 2026)
+
+- **Spend no money.** No paid tools, ads, domains, links or services. In the Hub, never use `fetchMissing` in seo_keyword_volumes or `check_live_positions`: both can use paid credit. Read any other tool's description for a cost before using it.
+- Website content may be updated without asking again. Ask the owner only for facts you need. Ask first before anything that can't be undone.
+
 ## The day (IST)
 
 | Slot | What | Written by | How |
@@ -21,7 +27,7 @@ ByteBee (bytebee.tech) is a gadget-news site for readers in India. The owner ask
 1. `git pull` on `main`. Read this file and `daily/log.md`.
 2. **Yesterday:** confirm every scheduled post went live (fetch its URL). If WordPress missed one, send it with a `golive.txt` (see the end of this file).
 3. **Older posts:** on the day of a launch or sale, update the live posts it affects.
-4. **Trends:** look for what is new in the last 24 hours: launches, official prices, sale dates, leaks with a named source, updates, outages, rule changes. Use web search in extended mode, Google Trends India coverage, 91mobiles, Gadgets 360, Beebom, GSMArena, FoneArena, and brand newsrooms. Check search volume with the marketing hub's keyword tool (client "Marketing With DBS", country IND) when it is available.
+4. **Trends:** look for what is new in the last 24 hours: launches, official prices, sale dates, leaks with a named source, updates, outages, rule changes. Use web search in extended mode, Google Trends India coverage, 91mobiles, Gadgets 360, Beebom, GSMArena, FoneArena, and brand newsrooms. Check search volume with the marketing hub's keyword tool (client "Marketing With DBS", country IND) when it is available. Stored volumes only: leave `fetchMissing` off, because it can use paid credit.
 5. **News:** a story qualifies if it is (a) new, (b) useful to a buyer or user in India, and (c) backed by an official source or at least two independent reports. If nothing qualifies, use an evergreen post for the slot.
 6. **Update before you duplicate.** If a live post already covers the subject, update that post (`update: yes`, same slug) instead of making a second URL.
    - **Search Console:** run `sh daily/search/pull.sh`, then read `~/.bytebee/search.json` (rows end with clicks, impressions, position). It is private data: never commit it or print it in Actions. If a page gets impressions for a question it does not answer, improve that page. A page at positions 8 to 20 comes first. A question no page covers goes on the evergreen list.
