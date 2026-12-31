@@ -37,7 +37,8 @@
 | 30 Dec | [kb5135566-error-0x800f081f-fix](https://bytebee.tech/kb5135566-error-0x800f081f-fix/) | news | live |
 | 30 Dec | [new-phone-rules-1-january-2027](https://bytebee.tech/new-phone-rules-1-january-2027/) | news | live |
 | 31 Dec | [iqoo-16s-price-in-india](https://bytebee.tech/iqoo-16s-price-in-india/) | news | live |
-| 31 Dec | [how-to-clear-cache-on-iphone](https://bytebee.tech/how-to-clear-cache-on-iphone/) | evergreen | scheduled 11:00 |
-| 31 Dec | [how-to-delete-chatgpt-history](https://bytebee.tech/how-to-delete-chatgpt-history/) | evergreen | scheduled 14:00 |
-| 31 Dec | [steam-deck-price-in-india](https://bytebee.tech/steam-deck-price-in-india/) | evergreen | scheduled 17:00 |
+| 31 Dec | [how-to-clear-cache-on-iphone](https://bytebee.tech/how-to-clear-cache-on-iphone/) | evergreen | live |
+| 31 Dec | [how-to-delete-chatgpt-history](https://bytebee.tech/how-to-delete-chatgpt-history/) | evergreen | live |
+| 31 Dec | [steam-deck-price-in-india](https://bytebee.tech/steam-deck-price-in-india/) | evergreen | live (WordPress missed the slot, live at 17:22) |
 | 31 Dec | [pen-drive-not-detected](https://bytebee.tech/pen-drive-not-detected/) | update | error messages, Mac and phone, FAQs |
+| 31 Dec | [icici-bank-app-down-how-to-pay](https://bytebee.tech/icici-bank-app-down-how-to-pay/) | news | live; update when ICICI Bank gives the cause or confirms the fix |
