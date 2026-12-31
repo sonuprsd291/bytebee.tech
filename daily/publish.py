@@ -193,14 +193,22 @@ def page(folder):
     """A folder with page.html (header: title, slug) creates or updates a WordPress page."""
     m = re.match(r'<!--\n(.*?)\n-->\n(.*)', open(f'{folder}/page.html', encoding='utf8').read(), re.S)
     head = dict(l.split(': ', 1) for l in m[1].split('\n')); slug = head['slug']
-    blocks = re.findall(r'<h2>.*?</h2>|<p>.*?</p>|<ul>.*?</ul>', m[2], re.S)
+    blocks = re.findall(r'<h2>.*?</h2>|<p(?: class="amz")?>.*?</p>|<ul>.*?</ul>', m[2], re.S)
     assert re.sub(r'\s', '', ''.join(blocks)) == re.sub(r'\s', '', m[2]), f'{slug}: markup the converter does not know'
     old = call(f'pages?slug={slug}&status=publish,draft,private&context=edit')
     if old and old[0]['status'] == 'publish' and head.get('update') != 'yes': return note('notice', f"page {slug} already live, left alone")
     p = call(f"pages/{old[0]['id']}" if old else 'pages', {'title': head['title'], 'slug': slug, 'status': 'publish', 'comment_status': 'closed', 'content': '\n\n'.join(block(b, {}) for b in blocks)})
     s, _ = get(f"{p['link']}?check={time.time_ns()}"); note('notice' if s == 200 and p['slug'] == slug else 'error', f"page {p['link']} status={p['status']} answers {s}")
 
+def titles(folder):
+    """titles.txt: "slug: title" sets the browser and Google title of a live post."""
+    for l in open(f'{folder}/titles.txt', encoding='utf8').read().strip().split('\n'):
+        slug, t = l.split(': ', 1); assert len(t) <= 60, f'{slug}: title is over 60 characters'
+        r = call(f'posts?slug={slug}&context=edit'); assert r, f'{slug} not found'
+        p = call(f"posts/{r[0]['id']}", {'meta': {'bytebee_seo_title': t}}); note('notice', f"{slug} title set: {p['meta'].get('bytebee_seo_title')}")
+
 def send(folder):
+    if os.path.exists(f'{folder}/titles.txt'): return titles(folder)
     if os.path.exists(f'{folder}/audit.txt'):
         import audit; return audit.run(open(f'{folder}/audit.txt').read())
     if os.path.exists(f'{folder}/page.html'): return page(folder)
