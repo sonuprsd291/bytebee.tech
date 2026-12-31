@@ -18,7 +18,6 @@ if ( is_readable( get_template_directory() . '/inc/affiliate.php' ) ) { // Uploa
 }
 require get_template_directory() . '/inc/isolation.php';
 require get_template_directory() . '/inc/social-feed.php';
-if ( is_readable( get_template_directory() . '/inc/plugin-check.php' ) ) { require get_template_directory() . '/inc/plugin-check.php'; } // temporary
 
 add_action( 'after_setup_theme', function () {
 	load_theme_textdomain( 'bytebee', get_template_directory() . '/languages' );
