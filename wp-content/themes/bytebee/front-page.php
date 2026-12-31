@@ -106,6 +106,16 @@ if ( $gadgets ) :
 
 <?php bytebee_social_glimpse(); ?>
 
+<section class="section" style="padding-bottom:0">
+	<div class="wrap">
+		<div class="sec-head">
+			<h2><span class="hex" aria-hidden="true"></span><?php esc_html_e( 'Our apps', 'bytebee' ); ?></h2>
+			<?php $apage = get_page_by_path( 'apps' ); if ( $apage ) : ?><a class="link-arrow" href="<?php echo esc_url( get_permalink( $apage ) ); ?>"><?php esc_html_e( 'About both apps', 'bytebee' ); ?> <?php echo bytebee_icon( 'arrow' ); // phpcs:ignore ?></a><?php endif; ?>
+		</div>
+		<?php echo bytebee_app_boxes(); // phpcs:ignore ?>
+	</div>
+</section>
+
 <section class="section">
 	<div class="wrap">
 		<div class="sec-head"><h2><span class="hex" aria-hidden="true"></span><?php esc_html_e( 'Explore topics', 'bytebee' ); ?></h2></div>

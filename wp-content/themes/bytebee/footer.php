@@ -23,15 +23,14 @@
 				wp_nav_menu( array( 'theme_location' => 'footer', 'container' => false, 'depth' => 1 ) );
 			} else {
 				echo '<ul>';
-				foreach ( array( 'about' => __( 'About', 'bytebee' ), 'contact' => __( 'Contact', 'bytebee' ), 'gadgets' => __( 'Gadget picks', 'bytebee' ), 'privacy-policy' => '', 'terms-and-condition' => '' ) as $slug => $label ) {
+				foreach ( array( 'about' => __( 'About', 'bytebee' ), 'contact' => __( 'Contact', 'bytebee' ), 'apps' => __( 'Our apps', 'bytebee' ), 'gadgets' => __( 'Gadget picks', 'bytebee' ), 'privacy-policy' => '', 'terms-and-condition' => '' ) as $slug => $label ) {
 					$p = get_page_by_path( $slug );
 					if ( $p ) {
 						printf( '<li><a href="%s">%s</a></li>', esc_url( get_permalink( $p ) ), esc_html( $label ? $label : get_the_title( $p ) ) );
 					}
 				}
-				$app = bytebee_app();
-				if ( $app ) {
-					printf( '<li><a href="%s" target="_blank" rel="noopener">%s</a></li>', esc_url( $app['url'] ), esc_html( sprintf( __( 'Try our apps: %s', 'bytebee' ), $app['name'] ) ) );
+				foreach ( bytebee_apps() as $name => $url ) {
+					printf( '<li><a href="%s">%s</a></li>', esc_url( $url ), esc_html( sprintf( __( '%s app', 'bytebee' ), $name ) ) );
 				}
 				echo '</ul>';
 			}

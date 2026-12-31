@@ -25,7 +25,7 @@
 		</nav>
 		<span class="date"><?php echo esc_html( wp_date( 'l, j F Y' ) ); ?></span>
 		<?php $ig = bytebee_social_url( 'instagram' ); $yt = bytebee_social_url( 'youtube' ); ?>
-		<?php $app = bytebee_app(); if ( $app ) : ?><a class="try-apps" href="<?php echo esc_url( $app['url'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Try our apps', 'bytebee' ); ?> ↗</a><?php endif; ?>
+		<?php $apps_page = get_page_by_path( 'apps' ); if ( $apps_page ) : ?><a class="try-apps" href="<?php echo esc_url( get_permalink( $apps_page ) ); ?>"><?php esc_html_e( 'Our apps', 'bytebee' ); ?></a><?php endif; ?>
 		<span class="top-follow">
 			<?php if ( $yt ) : ?><a href="<?php echo esc_url( $yt ); ?>" target="_blank" rel="noopener me" aria-label="YouTube"><?php echo bytebee_icon( 'youtube' ); // phpcs:ignore ?></a><?php endif; ?>
 			<?php if ( $ig ) : ?><a href="<?php echo esc_url( $ig ); ?>" target="_blank" rel="noopener me"><?php echo bytebee_icon( 'instagram' ); // phpcs:ignore ?> <?php echo esc_html( bytebee_handle() ); ?></a><?php endif; ?>

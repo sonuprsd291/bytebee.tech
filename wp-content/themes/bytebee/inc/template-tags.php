@@ -189,14 +189,26 @@ function bytebee_handle() {
 	return $ig && preg_match( '#instagram\.com/([^/?]+)#', $ig, $m ) ? '@' . $m[1] : '@bytebee.tech';
 }
 
-/** ByteBee's own app (Mochi Party at joyzo.bytebee.tech). Returns null when no URL is set. */
-function bytebee_app() {
-	$url = get_theme_mod( 'bytebee_app_url', 'https://joyzo.bytebee.tech/' );
-	if ( ! $url ) {
-		return null;
-	}
+/** ByteBee's own apps, each on its own subdomain. */
+function bytebee_apps() {
 	return array(
-		'name' => bytebee_mod( 'bytebee_app_name', 'Mochi Party' ),
-		'url'  => $url,
+		'Joyzo'   => 'https://joyzo.bytebee.tech/',
+		'Quad Up' => 'https://quadup.bytebee.tech/',
 	);
+}
+
+/** One promo box per app. Both apps are ByteBee's own, and the boxes say so. */
+function bytebee_app_boxes() {
+	$text = array(
+		'Joyzo'   => array( __( 'Voice rooms and party games with friends', 'bytebee' ), __( 'Talk live and play Ludo or Snakes & Ladders from different places. Free on Android, coming soon.', 'bytebee' ) ),
+		'Quad Up' => array( __( '17 games for 1 to 4 players on one phone', 'bytebee' ), __( 'Carrom, racing, tanks and more, with or without internet. Coming soon to Android.', 'bytebee' ) ),
+	);
+	$out = '';
+	foreach ( bytebee_apps() as $name => $url ) {
+		$out .= sprintf(
+			'<aside class="follow-box app-box"><div><small>%s</small><strong>%s: %s</strong><p>%s</p></div><div class="actions"><a class="btn btn-bee" href="%s">%s</a></div></aside>',
+			esc_html__( 'Made by ByteBee', 'bytebee' ), esc_html( $name ), esc_html( $text[ $name ][0] ), esc_html( $text[ $name ][1] ), esc_url( $url ), esc_html( sprintf( __( 'See %s', 'bytebee' ), $name ) )
+		);
+	}
+	return '<div class="app-boxes">' . $out . '</div>';
 }

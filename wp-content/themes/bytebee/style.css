@@ -227,6 +227,10 @@ h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.025em;line-height:1.08;m
 .follow-box strong{font:700 1.25rem/1.2 var(--display);letter-spacing:-.02em}
 .follow-box p{margin:4px 0 0;color:var(--ink-2);font-size:.95rem}
 .follow-box .actions,.follow .actions{display:flex;gap:12px;flex-wrap:wrap}
+.app-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.prose~.app-boxes{margin-top:36px}
+.app-box{margin-top:0;flex-direction:column;align-items:flex-start}
+.app-box small{display:block;margin-bottom:6px;font-weight:700;color:var(--ink-2)}
 @media (max-width:520px){.follow-box .btn,.follow .btn{width:100%}}
 .topbar .top-follow{display:flex;gap:14px;align-items:center}
 .topbar .top-follow a{display:inline-flex;align-items:center;gap:6px;min-height:36px;font-weight:600}

@@ -62,6 +62,8 @@ while ( have_posts() ) :
 				<div class="prose"><?php echo $content; // phpcs:ignore -- filtered post content. ?></div>
 				<?php echo function_exists( 'bytebee_related_list' ) ? bytebee_related_list( get_the_ID() ) : ''; // phpcs:ignore ?>
 
+				<?php echo in_category( 'gaming' ) ? bytebee_app_boxes() : ''; // phpcs:ignore ?>
+
 				<?php $follow = bytebee_follow_buttons(); if ( $follow ) : ?>
 					<aside class="follow-box">
 						<div>
