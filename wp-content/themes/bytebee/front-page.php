@@ -6,7 +6,7 @@ $shown = wp_list_pluck( $top->posts, 'ID' );
 ?>
 <section class="on-dark top">
 	<div class="wrap">
-		<h1 class="screen-reader-text"><?php echo esc_html( bytebee_mod( 'bytebee_hero_title', get_bloginfo( 'name' ) ) ); ?></h1>
+		<h1 class="screen-reader-text"><?php echo esc_html( bytebee_mod( 'bytebee_hero_title', __( 'ByteBee: phone launches, India prices and tech guides', 'bytebee' ) ) ); ?></h1>
 		<?php if ( $top->have_posts() ) : ?>
 			<div class="top-grid enter">
 				<?php $top->the_post(); ?>

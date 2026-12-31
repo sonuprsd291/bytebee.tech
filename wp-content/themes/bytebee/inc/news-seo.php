@@ -22,6 +22,9 @@ add_action( 'init', function () {
 } );
 
 add_filter( 'document_title_parts', function ( $parts ) {
+	if ( is_front_page() && ! is_paged() ) {
+		return array( 'title' => __( 'ByteBee: Phone Launches, India Prices and Tech Guides', 'bytebee' ) );
+	}
 	if ( is_single() ) {
 		$title = get_post_meta( get_queried_object_id(), 'bytebee_seo_title', true );
 		if ( $title ) {
