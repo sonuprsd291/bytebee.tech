@@ -459,3 +459,6 @@ h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.025em;line-height:1.08;m
 .shots{display:flex;gap:12px;overflow-x:auto;padding:6px 0 12px;scroll-snap-type:x proximity}
 .shots img{height:360px;width:auto;max-width:none;border-radius:14px;border:1px solid var(--line);scroll-snap-align:start}
 @media (max-width:600px){.shots img{height:300px}}
+@media (max-width:600px){.byline{flex-wrap:nowrap;gap:9px;font-size:.79rem;white-space:nowrap}}
+@media (max-width:1500px){.topbar .trending>:nth-child(n+3){display:none}}
+@media (max-width:1500px){.topbar .trending{mask-image:none}.topbar .trending a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
