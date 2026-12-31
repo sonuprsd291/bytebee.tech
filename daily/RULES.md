@@ -116,7 +116,8 @@ The owner asked on 31 December 2026 for full SEO, including Search Console reque
 
 Requested 31 December: iqoo-16s-price-in-india, how-to-clear-cache-on-iphone, how-to-delete-chatgpt-history, new-phone-rules-1-january-2027, upcoming-phones-in-india, iqoo-16-launch-date-in-india, oneplus-16-launch-date-in-india, best-phones-under-15000, best-phones-under-20000, chatgpt-vs-gemini-india, pen-drive-not-detected.
 Already on Google (checked 31 December): home, iqoo-16s-price-in-india, iqoo-16-launch-date-in-india, pen-drive-not-detected, the USB, Chipolo and Walmart posts.
-Queue: esim-in-india, steam-deck-price-in-india, apps, about, contact, terms-and-condition, then the other posts that the Marketing Hub shows as not indexed (client "ByteBee": check_pages, index_coverage show=not_indexed; the owner allows the Hub with no restriction). Check new posts there before choosing what to request.
+APPROVAL: on 31 December the owner approved indexing requests ONCE, for these 7 only: steam-deck-price-in-india, how-to-check-battery-health-android, best-power-bank-20000mah, esim-in-india, apps, about, contact (until all 7 are accepted). For any other page, first post one decision card in the thread with the list, and send it to the Mac only after a yes.
+Queue after those 7: terms-and-condition, then the other posts that the Marketing Hub shows as not indexed (client "ByteBee": check_pages, index_coverage show=not_indexed; the owner allows the Hub with no restriction). Check new posts there before choosing what to request.
 
 ## About and Contact pages
 
