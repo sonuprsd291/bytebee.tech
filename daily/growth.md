@@ -4,6 +4,13 @@
 |---|---|---|---|
 | 31 Dec 2026 | 48 | 7 | Related stories, titles, dates, thin pages, Hub tracking, first 11 indexing requests; phone speed scores home 95 to 96, article 93 to 91, gadgets 73 to 96; About, Contact, Terms and Apps pages |
 
+## From the 31 December audit: do these first, one a day in the 11 AM slot (they replace a new article that day)
+
+1. DONE 31 Dec: power bank guide (links in the table, top pick button, Duracell button).
+2. best-laptop-under-50000-2026: rewrite with today's India prices and sources, five laptops, a short table with Amazon search links, a button under each laptop, half the length (it had 95 bullets), a new rendered picture with a hook. Same slug, `update: yes`.
+3. best-controller-under-2000-evofox-one-s-review: price and button near the top. Until Sonu confirms using it, remove claims that imply testing. New rendered picture.
+4. The Chipolo and Walmart posts: add India relevance (what it costs here, alternatives sold in India) or keep them out of internal links.
+
 ## Evergreen order (low competition first, in groups that support each other)
 
 1. USB and storage: USB tethering not working; external hard disk not detected

@@ -48,6 +48,7 @@ def block(b, figs):
     if t == 'p':
         c = ' {"className":"amz"}' if b.startswith('<p class="amz">') else ''
         return f'<!-- wp:paragraph{c} -->\n{b}\n<!-- /wp:paragraph -->'
+    if t == 'div': return f'<!-- wp:html -->\n{b}\n<!-- /wp:html -->'
     if t == 'h2': return '<!-- wp:heading -->\n' + b.replace('<h2>', '<h2 class="wp-block-heading">') + '\n<!-- /wp:heading -->'
     if t == 'h3': return '<!-- wp:heading {"level":3} -->\n' + b.replace('<h3>', '<h3 class="wp-block-heading">') + '\n<!-- /wp:heading -->'
     if t in ('ul', 'ol'):
@@ -193,7 +194,7 @@ def page(folder):
     """A folder with page.html (header: title, slug) creates or updates a WordPress page."""
     m = re.match(r'<!--\n(.*?)\n-->\n(.*)', open(f'{folder}/page.html', encoding='utf8').read(), re.S)
     head = dict(l.split(': ', 1) for l in m[1].split('\n')); slug = head['slug']
-    blocks = re.findall(r'<h2>.*?</h2>|<p(?: class="amz")?>.*?</p>|<ul>.*?</ul>', m[2], re.S)
+    blocks = re.findall(r'<h2>.*?</h2>|<p(?: class="amz")?>.*?</p>|<ul>.*?</ul>|<div class="shots">.*?</div>', m[2], re.S)
     assert re.sub(r'\s', '', ''.join(blocks)) == re.sub(r'\s', '', m[2]), f'{slug}: markup the converter does not know'
     old = call(f'pages?slug={slug}&status=publish,draft,private&context=edit')
     if old and old[0]['status'] == 'publish' and head.get('update') != 'yes': return note('notice', f"page {slug} already live, left alone")
