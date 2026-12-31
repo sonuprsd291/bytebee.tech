@@ -200,7 +200,7 @@ function bytebee_apps() {
 /** One promo box per app. Both apps are ByteBee's own, and the boxes say so. */
 function bytebee_app_boxes() {
 	$text = array(
-		'Joyzo'   => array( __( 'Voice rooms and party games with friends', 'bytebee' ), __( 'Talk live and play Ludo or Snakes & Ladders from different places. Free on Android, coming soon.', 'bytebee' ) ),
+		'Joyzo'   => array( __( 'Voice rooms and party games with friends', 'bytebee' ), __( 'Talk live and play Ludo or Snakes & Ladders from different places. Free, and coming soon to Android.', 'bytebee' ) ),
 		'Quad Up' => array( __( '17 games for 1 to 4 players on one phone', 'bytebee' ), __( 'Carrom, racing, tanks and more, with or without internet. Coming soon to Android.', 'bytebee' ) ),
 	);
 	$out = '';
