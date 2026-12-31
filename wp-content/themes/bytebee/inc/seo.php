@@ -177,3 +177,14 @@ add_filter( 'wp_headers', function ( $headers ) {
 	$headers['X-Frame-Options']        = 'SAMEORIGIN';
 	return $headers;
 } );
+
+/* WordPress sometimes misses a scheduled post. Every five minutes, a visit publishes any post that is overdue. */
+add_action( 'init', function () {
+	if ( wp_installing() || get_transient( 'bytebee_schedule_check' ) ) {
+		return;
+	}
+	set_transient( 'bytebee_schedule_check', 1, 5 * MINUTE_IN_SECONDS );
+	global $wpdb;
+	$late = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_status = 'future' AND post_type = 'post' AND post_date_gmt > '2000-01-01' AND post_date_gmt <= %s LIMIT 5", gmdate( 'Y-m-d H:i:s', time() - 2 * MINUTE_IN_SECONDS ) ) );
+	array_map( 'wp_publish_post', array_map( 'intval', $late ) );
+}, 99 );
