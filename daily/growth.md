@@ -8,7 +8,7 @@
 
 1. DONE 31 Dec: power bank guide (links in the table, top pick button, Duracell button).
 2. best-laptop-under-50000-2026: rewrite with today's India prices and sources, five laptops, a short table with Amazon search links, a button under each laptop, half the length (it had 95 bullets), a new rendered picture with a hook. Same slug, `update: yes`.
-3. best-controller-under-2000-evofox-one-s-review: price and button near the top. Until Sonu confirms using it, remove claims that imply testing. New rendered picture.
+3. best-controller-under-2000-evofox-one-s-review: price and button near the top. Sonu confirmed on 31 Dec having used it, but gave no details yet: write no first-hand claims beyond what Sonu sends (how long, likes, dislikes, video link). Replace the old comparison table with a normal one. New rendered picture.
 4. The Chipolo and Walmart posts: add India relevance (what it costs here, alternatives sold in India) or keep them out of internal links.
 
 ## Evergreen order (low competition first, in groups that support each other)
