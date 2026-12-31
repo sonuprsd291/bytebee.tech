@@ -127,11 +127,11 @@ function bytebee_social_links() {
 function bytebee_small_image( $url ) {
 	static $map = null, $new = false;
 	if ( null === $map ) {
-		$map = get_transient( 'bytebee_small_images_2' );
+		$map = get_transient( 'bytebee_small_images_3' );
 		$map = is_array( $map ) ? $map : array();
 		add_action( 'shutdown', function () use ( &$map, &$new ) {
 			if ( $new ) {
-				set_transient( 'bytebee_small_images_2', $map, WEEK_IN_SECONDS );
+				set_transient( 'bytebee_small_images_3', $map, WEEK_IN_SECONDS );
 			}
 		} );
 	}
@@ -157,7 +157,7 @@ function bytebee_gadget_cards( $items, $eager = 0 ) {
 			esc_html( $g['name'] ),
 			esc_html( $g['price'] ),
 			esc_html( $g['store'] ? sprintf( __( 'Buy on %s', 'bytebee' ), $g['store'] ) : __( 'Buy now', 'bytebee' ) ),
-			$set ? ' srcset="' . esc_attr( $set ) . '" sizes="(max-width: 520px) 42vw, 230px"' : '',
+			$set ? ' srcset="' . esc_attr( $set ) . '" sizes="(max-width: 520px) 38vw, 230px"' : '',
 			$n < $eager ? 'loading="eager"' . ( 0 === $n ? ' fetchpriority="high"' : '' ) : 'loading="lazy"'
 		);
 	}

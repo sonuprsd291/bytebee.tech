@@ -2,7 +2,7 @@
 
 | Date | Pages checked | On Google | Done |
 |---|---|---|---|
-| 31 Dec 2026 | 48 | 7 | Related stories, titles, dates, thin pages, Hub tracking, first 11 indexing requests |
+| 31 Dec 2026 | 48 | 7 | Related stories, titles, dates, thin pages, Hub tracking, first 11 indexing requests; phone speed scores home 95 to 96, article 93 to 91, gadgets 73 to 96; About, Contact, Terms and Apps pages |
 
 ## Evergreen order (low competition first, in groups that support each other)
 
