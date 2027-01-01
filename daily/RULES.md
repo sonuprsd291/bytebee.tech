@@ -1,6 +1,6 @@
 # ByteBee daily publishing rules
 
-ByteBee (bytebee.tech) is a gadget-news site for readers in India. The owner asked for **4 to 5 articles a day** (30 December 2026). Each day's articles are written that same day, not in bulk.
+ByteBee (bytebee.tech) is a gadget-news site for readers in India. The owner asked for **8 to 9 articles a day when there is relevant news, a launch or something important in tech** (1 January 2027; before that, 4 to 5). On a quiet day, 4 to 5 is right. Each day's articles are written that same day, not in bulk.
 
 
 ## Owner's standing rules (31 December 2026)
@@ -13,14 +13,18 @@ ByteBee (bytebee.tech) is a gadget-news site for readers in India. The owner ask
 | Slot | What | Written by | How |
 |---|---|---|---|
 | 8:00 AM | Trending news | Morning run | publish or schedule |
+| 9:30 AM | Second news story, only if one qualifies | Morning run | `status: future` |
 | 11:00 AM | Evergreen guide | Morning run | `status: future` |
+| 1:00 PM | News, only if one qualifies | Midday run | publish when ready |
 | 2:00 PM | Evergreen guide, buying guide or comparison | Morning run | `status: future` |
-| 5:00 PM | Second news story if one qualifies, else evergreen or an opinion | Morning run | `status: future` |
-| 8:00 PM | Trending news from the day | Evening run | publish or schedule |
+| 3:30 PM | News, only if one qualifies | Midday run | `status: future` |
+| 5:00 PM | News if one qualifies, else evergreen or an opinion | Morning run | `status: future` |
+| 6:45 PM | News, only if one qualifies | Evening run | publish when ready |
+| 8:00 PM | Trending news from the day | Evening run | `status: future` |
 
-- **Mix:** 1 to 3 news, the rest evergreen. At most 2 posts a day in the same main topic. Each run, look at the topic counts on the homepage and favour the smallest: every topic (AI, Android, Apple, Gaming, Hardware, Internet, Opinions, Reviews, Windows) gets something each week. At most 2 opinions a week, labelled as ByteBee's view.
-- **Quality comes before the number.** If only 3 good, verifiable articles exist, publish 3 and say why. A flood of thin or similar pages hurts a new site in Google. No two posts may answer the same search question: check `daily/log.md` and the site first.
-- Evening run: if no story qualifies, publish nothing. The day then ends at 4.
+- **Mix:** 2 or 3 evergreen, the rest news. Never more than 9 a day, and at most 3 posts a day in the same main topic. On a launch day, one post per phone that matters in India, plus updates to the posts already live. Each run, look at the topic counts on the homepage and favour the smallest: every topic (AI, Android, Apple, Gaming, Hardware, Internet, Opinions, Reviews, Windows) gets something each week. At most 2 opinions a week, labelled as ByteBee's view.
+- **Quality comes before the number.** The extra slots exist for news, never for filler: if only 3 good, verifiable articles exist, publish 3 and say why. A flood of thin or similar pages hurts a new site in Google. No two posts may answer the same search question: check `daily/log.md` and the site first.
+- Midday and evening runs: if no story qualifies, publish nothing.
 
 ## Morning run (about 6:05 AM IST)
 
@@ -45,9 +49,13 @@ The owner handed over ByteBee's SEO and traffic on 31 December 2026: do what is 
 5. Speed and design: test the homepage, one article and /gadgets/ at pagespeed.web.dev in the Claude browser on the owner's Mac (the host answers 403 to GitHub's machines). Fix a phone score under 85, LCP over 2.5 s, CLS over 0.1, and anything cropped, overlapping or hard to tap on a phone. Work without being asked; ask only before a large redesign.
 6. Write the numbers to `daily/growth.md` only as page counts and topics, never search data (this repository is public). Report: pages on Google, clicks and impressions against last week, what changed, what is next.
 
+## Midday run (about 12:10 PM IST)
+
+`git pull`, check that the morning posts are live, repeat steps 4 to 6 for the hours since the morning (most India launches happen at noon), and write up to two news posts, for about 1:00 PM and 3:30 PM. Log it. Report only what was published, or a problem.
+
 ## Evening run (about 6:20 PM IST)
 
-`git pull`, check that the 11 AM, 2 PM and 5 PM posts are live, repeat steps 4 to 6 for the hours since the morning, and publish one news post for 8:00 PM if a story qualifies. Log it. Report only what was published, or a problem.
+`git pull`, check that the day's scheduled posts are live, repeat steps 4 to 6 for the hours since midday, and write up to two news posts, one to publish when ready and one for 8:00 PM, if stories qualify. Log it. Report only what was published, or a problem.
 
 ## Facts
 
