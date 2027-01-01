@@ -141,3 +141,6 @@ Queue after those 7: terms-and-condition, then the other posts that the Marketin
 The owner's private planner for Shorts, long videos and articles. Code: `studio/` (PHP and plain JavaScript, no build). Sign-in and storage are WordPress's own. `studio.yml` uploads it on every push that touches it.
 - To put an idea or script in the app, add items to a `daily/studio/<name>.json` file (format in `daily/studio/send.py`) and push. A known `key` only gets its empty fields filled, so the owner's edits are safe. The repository is public: nothing private in those files.
 - It reads the website's articles (live, scheduled, drafts) by itself. Publishing still goes through `daily/posts/`.
+- Focus (owner, 1 January 2027): 60 to 70 percent gadget and tech reviews (phones, laptops, gadgets, audio, marketplace finds, buying guides), the rest news, updates, AI, fixes and apps. Keep new ideas in that mix.
+- Review formats, test lists, hooks and the channels they were learned from are in `studio/review.js`. Give a review item `play` (a key of `PLAYS`) so the owner gets its sections and shots. Never fill in test results: only the owner's own notes count as hands-on.
+- Reviewer and news feeds are in `STUDIO_FEEDS` (`studio/inc.php`). The workflow's annotation shows each feed's answer and how many stories it gave.

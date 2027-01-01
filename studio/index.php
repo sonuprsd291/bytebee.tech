@@ -7,7 +7,7 @@ $me   = wp_get_current_user();
 $v    = function ( $f ) { return $f . '?v=' . filemtime( __DIR__ . '/' . $f ); };
 $boot = $in ? array(
 	'name' => $me->display_name, 'nonce' => wp_create_nonce( 'bb_studio' ), 'items' => studio_items(),
-	'articles' => studio_articles(), 'topics' => studio_topics(),
+	'articles' => studio_articles(), 'topics' => studio_topics(), 'goals' => studio_goals(),
 ) : null;
 header( 'Content-Type: text/html; charset=utf-8' );
 ?><!doctype html>
@@ -49,6 +49,7 @@ header( 'Content-Type: text/html; charset=utf-8' );
 	</form>
 </main>
 <?php endif; ?>
-<script src="<?php echo esc_attr( $v( 'app.js' ) ); ?>"></script>
+<?php foreach ( $in ? array( 'review.js', 'thumb.js', 'app.js' ) : array( 'login.js' ) as $f ) : ?><script src="<?php echo esc_attr( $v( $f ) ); ?>"></script>
+<?php endforeach; ?>
 </body>
 </html>

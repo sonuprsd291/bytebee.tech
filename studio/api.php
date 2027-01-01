@@ -52,7 +52,7 @@ if ( 'import' === $do ) {
 			if ( $it['key'] && ! isset( $have[ $it['key'] ] ) ) { $have[ $it['key'] ] = $it + array( 'trash' => 'trash' === $status ); }
 		}
 	}
-	$sum = array( 'added' => 0, 'filled' => 0, 'left' => 0 );
+	$sum = array( 'feeds' => empty( $in['check'] ) ? '' : implode( ', ', studio_radar( true ) ), 'channel' => empty( $in['check'] ) ? 0 : count( studio_channel( true )['videos'] ), 'added' => 0, 'filled' => 0, 'left' => 0 );
 	foreach ( isset( $in['items'] ) && is_array( $in['items'] ) ? $in['items'] : array() as $raw ) {
 		$new = studio_clean( is_array( $raw ) ? $raw : array() );
 		if ( ! $new['key'] || ! $new['title'] ) { fail( 'Every item needs a key and a title' ); }
@@ -67,7 +67,7 @@ if ( 'import' === $do ) {
 		/* Never overwrite what was typed in the app: only empty fields are filled. */
 		$old = $have[ $new['key'] ]; $changed = false;
 		if ( ! $old['trash'] ) {
-			foreach ( array( 'keyword', 'hook', 'script', 'description', 'tags', 'thumb', 'notes', 'date', 'topic' ) as $k ) {
+			foreach ( array( 'keyword', 'hook', 'script', 'description', 'tags', 'thumb', 'notes', 'date', 'topic', 'play' ) as $k ) {
 				if ( '' === $old[ $k ] && '' !== $new[ $k ] ) { $old[ $k ] = $new[ $k ]; $changed = true; }
 			}
 		}
@@ -91,7 +91,7 @@ switch ( $do ) {
 		out( array( 'ok' => true ) );
 
 	case 'refresh':
-		out( array( 'items' => studio_items(), 'articles' => studio_articles(), 'topics' => studio_topics(), 'nonce' => wp_create_nonce( 'bb_studio' ) ) );
+		out( array( 'items' => studio_items(), 'articles' => studio_articles(), 'topics' => studio_topics(), 'goals' => studio_goals(), 'nonce' => wp_create_nonce( 'bb_studio' ) ) );
 
 	case 'save':
 		$item = isset( $in['item'] ) && is_array( $in['item'] ) ? $in['item'] : array();
@@ -103,10 +103,12 @@ switch ( $do ) {
 			if ( $rev !== ( isset( $item['rev'] ) ? absint( $item['rev'] ) : 0 ) ) {
 				fail( 'This was changed on another device.', 409, array( 'item' => $old ) );
 			}
+			$item += $old;   /* A field the page did not send stays as it was. */
 			$item['key'] = $old['key'];
 			$item['article'] = $old['article'];
+			$item['cover'] = $old['cover'];
 		} else {
-			$item['key'] = ''; $item['article'] = 0;
+			$item['key'] = ''; $item['article'] = 0; $item['cover'] = 0;
 		}
 		$item['rev'] = $rev + 1;
 		$saved = studio_write( $id, $item );
@@ -121,6 +123,26 @@ switch ( $do ) {
 		wp_untrash_post( $post->ID );
 		wp_update_post( array( 'ID' => $post->ID, 'post_status' => 'private' ) );
 		out( array( 'item' => studio_read( get_post( $post->ID ) ) ) );
+
+	case 'goals':
+		update_option( 'bb_studio_goals', studio_goals( ( isset( $in['goals'] ) && is_array( $in['goals'] ) ? $in['goals'] : array() ) + studio_goals() ), false );
+		out( array( 'goals' => studio_goals() ) );
+
+	case 'radar':
+		out( array( 'stories' => studio_radar() ) );
+
+	case 'channel':
+		out( studio_channel() );
+
+	case 'cover':
+		/* A small JPEG made by the thumbnail maker. Kept with the item, never in the public media library. */
+		$item = studio_read( item_or_fail( isset( $in['id'] ) ? $in['id'] : 0 ) );
+		$raw  = isset( $in['jpeg'] ) && is_string( $in['jpeg'] ) ? base64_decode( $in['jpeg'], true ) : false;
+		$size = $raw && strlen( $raw ) < 250000 ? getimagesizefromstring( $raw ) : false;
+		if ( ! $size || IMAGETYPE_JPEG !== $size[2] || $size[0] > 1000 || $size[1] > 1000 ) { fail( 'That picture could not be saved.' ); }
+		update_post_meta( $item['id'], '_studio_cover', base64_encode( $raw ) );
+		$item['cover'] = time(); $item['rev']++;
+		out( array( 'item' => studio_write( $item['id'], $item ) ) );
 
 	case 'topic':
 		$name = isset( $in['name'] ) ? mb_substr( trim( sanitize_text_field( (string) $in['name'] ) ), 0, 40 ) : '';

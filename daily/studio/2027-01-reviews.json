@@ -1,0 +1,110 @@
+[
+ {
+  "key": "rev-meesho-500",
+  "format": "video",
+  "topic": "Marketplace finds",
+  "play": "market",
+  "title": "I ordered 5 Meesho gadgets under ₹500. This is what came",
+  "notes": "You already did 6 Meesho gadgets. This time show each listing photo beside the real thing. Add the products on the Review tab: price, where you bought them, and what happened.",
+  "keyword": "meesho gadgets under 500"
+ },
+ {
+  "key": "rev-desk-1000",
+  "format": "video",
+  "topic": "Marketplace finds",
+  "play": "cheap",
+  "title": "I tested 7 desk gadgets under ₹1,000: useful or waste?",
+  "notes": "Beebom's desk gadget video has 679K views. One chapter for each product, winner at the end. Add the products on the Review tab: price, where you bought them, and what happened.",
+  "keyword": "desk gadgets under 1000"
+ },
+ {
+  "key": "rev-same-gadget",
+  "format": "short",
+  "topic": "Marketplace finds",
+  "play": "quick",
+  "title": "Same gadget on Amazon and Meesho: which one is better?",
+  "notes": "Order the same product from both. Show price, packing and one test.",
+  "keyword": "amazon vs meesho"
+ },
+ {
+  "key": "rev-earbuds-ladder",
+  "format": "video",
+  "topic": "Audio and wearables",
+  "play": "ladder",
+  "title": "₹500 vs ₹1,500 vs ₹3,000 earbuds: where should you stop paying?",
+  "notes": "Same three songs and the same roadside call on all three. TechWiser did this with headphones: 657K.",
+  "keyword": "best earbuds under 1500"
+ },
+ {
+  "key": "rev-earbuds-mic",
+  "format": "short",
+  "topic": "Audio and wearables",
+  "play": "quick",
+  "title": "Earbuds under ₹1,000: the call test on a noisy road",
+  "notes": "Your ₹899 earbuds Short is your best one (15K). Record the same call on each pair.",
+  "keyword": "earbuds under 1000 for calls"
+ },
+ {
+  "key": "rev-charger-box",
+  "format": "video",
+  "topic": "Gadget review",
+  "play": "truth",
+  "title": "Is your fast charger really fast? I checked",
+  "notes": "Time 20 to 80 percent with a cheap charger and the phone's own. Say only what you can show on camera.",
+  "keyword": "fast charger real or fake"
+ },
+ {
+  "key": "rev-cases",
+  "format": "video",
+  "topic": "Gadget review",
+  "play": "ladder",
+  "title": "₹150 vs ₹700 phone case: which one stays clear?",
+  "notes": "The ₹700 case video is your best long video (21K). Show both on day 1 and after some weeks.",
+  "keyword": "anti yellow case"
+ },
+ {
+  "key": "rev-phone-20k",
+  "format": "video",
+  "topic": "Buying guide",
+  "play": "best",
+  "title": "Phones under ₹20,000: one to buy, one to avoid",
+  "notes": "Check every price on the day you film. Say clearly which phones you have used and which you have not.",
+  "keyword": "best phone under 20000"
+ },
+ {
+  "key": "rev-old-flagship",
+  "format": "video",
+  "topic": "Phone review",
+  "play": "old",
+  "title": "Should you buy last year's flagship in 2027?",
+  "notes": "Pick one you can borrow or already have. Price at launch, price today, updates left. Sillycorns' video on old phones got 571K in 13 days.",
+  "keyword": "old flagship phones worth buying"
+ },
+ {
+  "key": "rev-laptop-student",
+  "format": "video",
+  "topic": "Laptop review",
+  "play": "single",
+  "title": "A laptop for college: 6 things to check before you pay",
+  "notes": "Use a laptop you have. Show battery, screen, keyboard, heat, ports and upgrades on camera.",
+  "keyword": "laptop buying guide for students"
+ },
+ {
+  "key": "rev-three-gifts",
+  "format": "short",
+  "topic": "Buying guide",
+  "play": "three",
+  "title": "3 tech gifts under ₹1,000 people will really use",
+  "notes": "Price on screen for each. Gift Shorts do well before festivals.",
+  "keyword": "tech gifts under 1000"
+ },
+ {
+  "key": "rev-keychain",
+  "format": "short",
+  "topic": "Gadget review",
+  "play": "wow",
+  "title": "This tiny keychain gadget is more useful than it looks",
+  "notes": "Start on the useful moment, no intro. Then price, then the catch.",
+  "keyword": "keychain gadgets"
+ }
+]

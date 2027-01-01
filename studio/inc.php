@@ -11,11 +11,11 @@ require dirname( __DIR__ ) . '/wp-load.php';
 const STUDIO_TYPE    = 'bb_studio';
 const STUDIO_FORMATS = array( 'video', 'short', 'article' );
 const STUDIO_STAGES  = array( 'idea', 'script', 'film', 'edit', 'ready', 'posted' );
-const STUDIO_TOPICS  = array( 'Gadget review', 'Tech news', 'Updates', 'AI', 'How-to and fixes', 'Buying guide', 'Gaming and apps', 'Opinion' );
+const STUDIO_TOPICS  = array( 'Phone review', 'Laptop review', 'Gadget review', 'Audio and wearables', 'Marketplace finds', 'Buying guide', 'Tech news', 'Updates', 'AI', 'How-to and fixes', 'Gaming and apps', 'Opinion' );
 /* Text fields and the most characters each may hold. */
 const STUDIO_TEXT = array(
 	'title' => 200, 'topic' => 40, 'keyword' => 120, 'hook' => 400, 'script' => 60000, 'description' => 5000,
-	'tags' => 500, 'thumb' => 120, 'notes' => 20000, 'link' => 500,
+	'tags' => 500, 'thumb' => 120, 'notes' => 20000, 'link' => 500, 'design' => 400, 'play' => 20, 'review' => 60000,
 );
 
 /* Registered only while the Studio runs: the website never sees these items. */
@@ -25,7 +25,7 @@ nocache_headers();
 header( 'X-Robots-Tag: noindex, nofollow' );
 header( 'X-Frame-Options: DENY' );
 header( 'Referrer-Policy: strict-origin-when-cross-origin' );
-header( "Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://bytebee.tech data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" );
+header( "Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://bytebee.tech https://i.ytimg.com data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" );
 
 function studio_allowed( $user = null ) {
 	$user = $user ? $user : wp_get_current_user();
@@ -62,11 +62,14 @@ function studio_clean( $in ) {
 	$out['stage']  = isset( $in['stage'] ) && in_array( $in['stage'], STUDIO_STAGES, true ) ? $in['stage'] : 'idea';
 	$date          = isset( $in['date'] ) ? (string) $in['date'] : '';
 	$out['date']   = preg_match( '/^(\d{4})-(\d\d)-(\d\d)$/', $date, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ? $date : '';
-	foreach ( array( 'parent', 'article', 'rev' ) as $k ) { $out[ $k ] = isset( $in[ $k ] ) ? absint( $in[ $k ] ) : 0; }
+	foreach ( array( 'parent', 'article', 'rev', 'cover' ) as $k ) { $out[ $k ] = isset( $in[ $k ] ) ? absint( $in[ $k ] ) : 0; }
 	$out['key']  = isset( $in['key'] ) ? sanitize_key( $in['key'] ) : '';
-	$out['done'] = array();
-	foreach ( isset( $in['done'] ) && is_array( $in['done'] ) ? array_slice( $in['done'], 0, 30 ) : array() as $t ) {
-		if ( is_string( $t ) ) { $out['done'][] = mb_substr( $t, 0, 80 ); }
+	$out['star'] = ! empty( $in['star'] );
+	foreach ( array( 'done' => 80, 'shots' => 200 ) as $k => $max ) {
+		$out[ $k ] = array();
+		foreach ( isset( $in[ $k ] ) && is_array( $in[ $k ] ) ? array_slice( $in[ $k ], 0, 100 ) : array() as $t ) {
+			if ( is_string( $t ) ) { $out[ $k ][] = mb_substr( $t, 0, $max ); }
+		}
 	}
 	return $out;
 }
@@ -104,6 +107,143 @@ function studio_articles() {
 			'thumb'  => (string) get_the_post_thumbnail_url( $p, 'thumbnail' ),
 		);
 	}
+	return $out;
+}
+
+/* How many of each format the owner wants to post in a week (0 hides that goal), what share should be reviews, and the script language. */
+function studio_goals( $in = null ) {
+	$in  = null === $in ? get_option( 'bb_studio_goals', array() ) : $in;
+	$out = array();
+	foreach ( array( 'video' => 1, 'short' => 3, 'article' => 0, 'reviews' => 65, 'hinglish' => 1 ) as $k => $n ) { $out[ $k ] = is_array( $in ) && isset( $in[ $k ] ) ? min( 'reviews' === $k ? 100 : 50, absint( $in[ $k ] ) ) : $n; }
+	return $out;
+}
+
+/* ---------- ideas feed: public RSS, headlines and links only ---------- */
+const STUDIO_FEEDS = array(
+	array( 'news', 'Gadgets 360', 'https://feeds.feedburner.com/gadgets360-latest' ),
+	array( 'news', 'GSMArena', 'https://www.gsmarena.com/rss-news-reviews.php3' ),
+	array( 'news', 'FoneArena', 'https://www.fonearena.com/blog/feed/' ),
+	array( 'news', 'Beebom', 'https://beebom.com/feed/' ),
+	array( 'updates', '9to5Google', 'https://9to5google.com/feed/' ),
+	array( 'updates', 'Android Authority', 'https://www.androidauthority.com/feed/' ),
+	array( 'updates', 'Windows Blog', 'https://blogs.windows.com/feed/' ),
+	array( 'ai', 'OpenAI', 'https://openai.com/news/rss.xml' ),
+	array( 'ai', 'Google AI', 'https://blog.google/technology/ai/rss/' ),
+	array( 'ai', 'TechCrunch AI', 'https://techcrunch.com/category/artificial-intelligence/feed/' ),
+	array( 'makers', 'Mrwhosetheboss', 'https://www.youtube.com/feeds/videos.xml?channel_id=UCMiJRAwDNSNzuYeN2uWa0pA' ),
+	array( 'makers', 'Beebom', 'https://www.youtube.com/feeds/videos.xml?channel_id=UCvpfclapgcuJo0M_x65pfRw' ),
+	array( 'makers', 'TechWiser', 'https://www.youtube.com/feeds/videos.xml?channel_id=UCdp6GUwjKscp5ST4M4WgIpw' ),
+	array( 'makers', 'Sillycorns', 'https://www.youtube.com/feeds/videos.xml?channel_id=UCKk9JCBLDy6bOp5cUAQYrUQ' ),
+	array( 'makers', 'Trakin Tech', 'https://www.youtube.com/feeds/videos.xml?channel_id=UCEPL07qzVsOcHd3sMUws65g' ),
+	array( 'makers', 'Geekyranjit', 'https://www.youtube.com/feeds/videos.xml?channel_id=UCO2WJZKQoDW4Te6NHx4KfTg' ),
+	array( 'trends', 'Google Trends India', 'https://trends.google.com/trending/rss?geo=IN' ),
+);
+
+function studio_parse( $body, $limit ) {
+	$prev = libxml_use_internal_errors( true );
+	$xml  = simplexml_load_string( $body, 'SimpleXMLElement', LIBXML_NONET | LIBXML_NOCDATA );
+	libxml_clear_errors();
+	libxml_use_internal_errors( $prev );
+	if ( ! $xml ) { return array(); }
+	$text = function ( $x ) { return mb_substr( trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( html_entity_decode( (string) $x, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) ) ), 0, 200 ); };
+	$out  = array();
+	foreach ( isset( $xml->channel->item ) ? $xml->channel->item : $xml->entry as $e ) {
+		$link = trim( (string) $e->link );
+		$link = $link ? $link : (string) $e->link['href'];
+		$date = strtotime( (string) ( $e->pubDate ? $e->pubDate : ( $e->published ? $e->published : $e->updated ) ) );
+		$row  = array( 'title' => $text( $e->title ), 'url' => preg_match( '#^https?://#', $link ) ? esc_url_raw( $link ) : '', 'at' => $date ? $date : 0 );
+		$ht   = $e->children( 'https://trends.google.com/trending/rss' );
+		if ( $ht && isset( $ht->approx_traffic ) ) {
+			$row['traffic'] = $text( $ht->approx_traffic );
+			if ( isset( $ht->news_item[0] ) ) {
+				$row['about'] = $text( $ht->news_item[0]->news_item_title );
+				$u            = (string) $ht->news_item[0]->news_item_url;
+				$row['url']   = preg_match( '#^https?://#', $u ) ? esc_url_raw( $u ) : '';
+			}
+		}
+		$id = (string) $e->children( 'http://www.youtube.com/xml/schemas/2015' )->videoId;
+		if ( preg_match( '/^[\w-]{11}$/', $id ) ) {
+			$stats = $e->children( 'http://search.yahoo.com/mrss/' )->group->community->statistics;
+			$row  += array( 'video' => $id, 'short' => false !== strpos( $row['url'], '/shorts/' ), 'views' => $stats ? (int) $stats->attributes()['views'] : 0 );
+		}
+		if ( $row['title'] ) { $out[] = $row; }
+		if ( count( $out ) >= $limit ) { break; }
+	}
+	return $out;
+}
+
+/* Each feed is kept for 30 minutes. When one fails, its last good copy is used for a day. */
+function studio_radar( $report = false ) {
+	$need = array(); $got = array(); $note = array();
+	foreach ( STUDIO_FEEDS as $n => $f ) {
+		$got[ $n ] = get_transient( 'studio_feed_' . md5( $f[2] ) );
+		if ( ! is_array( $got[ $n ] ) || $report ) { $need[ $n ] = array( 'url' => $f[2], 'type' => 'GET', 'headers' => array( 'Accept' => 'application/rss+xml, application/xml, text/xml, */*' ) ); }
+	}
+	if ( $need ) {
+		try {
+			$res = WpOrg\Requests\Requests::request_multiple( $need, array( 'timeout' => 10, 'connect_timeout' => 5, 'useragent' => 'Mozilla/5.0 (compatible; ByteBeeStudio; RSS reader)', 'verify' => ABSPATH . WPINC . '/certificates/ca-bundle.crt' ) );
+		} catch ( Throwable $e ) { $res = array(); }
+		foreach ( $need as $n => $x ) {
+			$r    = isset( $res[ $n ] ) ? $res[ $n ] : null;
+			$code = $r instanceof WpOrg\Requests\Response ? $r->status_code : 0;
+			$rows = 200 === $code ? studio_parse( $r->body, 20 ) : array();
+			$key  = md5( STUDIO_FEEDS[ $n ][2] );
+			if ( $rows ) { set_transient( 'studio_last_' . $key, $rows, DAY_IN_SECONDS ); } else { $rows = get_transient( 'studio_last_' . $key ); $rows = is_array( $rows ) ? $rows : array(); }
+			set_transient( 'studio_feed_' . $key, $rows, $code === 200 ? 30 * MINUTE_IN_SECONDS : 10 * MINUTE_IN_SECONDS );
+			$got[ $n ] = $rows;
+			$note[]    = STUDIO_FEEDS[ $n ][1] . ' ' . $code . ' (' . count( $rows ) . ')';
+		}
+	}
+	if ( $report ) { return $note; }
+	$out = array();
+	foreach ( $got as $n => $rows ) {
+		foreach ( $rows as $row ) { $out[] = $row + array( 'kind' => STUDIO_FEEDS[ $n ][0], 'source' => STUDIO_FEEDS[ $n ][1] ); }
+	}
+	usort( $out, function ( $a, $b ) { return $b['at'] - $a['at']; } );
+	return $out;
+}
+
+/* ---------- the channel's latest videos, with views, from YouTube's public feed ---------- */
+function studio_channel( $fresh = false ) {
+	$id     = defined( 'BYTEBEE_YT_CHANNEL' ) ? get_theme_mod( 'bytebee_youtube_channel_id', BYTEBEE_YT_CHANNEL ) : '';
+	$cached = get_transient( 'studio_channel' );
+	if ( is_array( $cached ) && ! $fresh ) { return $cached; }
+	$out = array( 'videos' => array(), 'since' => '', 'ok' => false );
+	$res = $id ? wp_remote_get( 'https://www.youtube.com/feeds/videos.xml?channel_id=' . rawurlencode( $id ), array( 'timeout' => 10 ) ) : null;
+	if ( $res && 200 === wp_remote_retrieve_response_code( $res ) ) {
+		$prev = libxml_use_internal_errors( true );
+		$xml  = simplexml_load_string( wp_remote_retrieve_body( $res ), 'SimpleXMLElement', LIBXML_NONET );
+		libxml_clear_errors();
+		libxml_use_internal_errors( $prev );
+		foreach ( $xml ? $xml->entry : array() as $e ) {
+			$stats = $e->children( 'http://search.yahoo.com/mrss/' )->group->community;
+			$out['videos'][] = array(
+				'id'    => (string) $e->children( 'http://www.youtube.com/xml/schemas/2015' )->videoId,
+				'title' => (string) $e->title,
+				'date'  => wp_date( 'Y-m-d', strtotime( (string) $e->published ) ),
+				'short' => false !== strpos( (string) $e->link['href'], '/shorts/' ),
+				'views' => isset( $stats->statistics ) ? (int) $stats->statistics->attributes()['views'] : 0,
+				'likes' => isset( $stats->starRating ) ? (int) $stats->starRating->attributes()['count'] : 0,
+				'was'   => null,
+			);
+		}
+		$out['ok'] = (bool) $out['videos'];
+	}
+	if ( $out['ok'] ) {
+		/* One count a day, so the app can show what changed in about a week. */
+		$log   = get_option( 'bb_studio_views', array() );
+		$log   = is_array( $log ) ? $log : array();
+		$today = wp_date( 'Y-m-d' );
+		if ( ! isset( $log[ $today ] ) ) { $log[ $today ] = array_column( $out['videos'], 'views', 'id' ); ksort( $log ); $log = array_slice( $log, -60, null, true ); update_option( 'bb_studio_views', $log, false ); }
+		$week = wp_date( 'Y-m-d', time() - WEEK_IN_SECONDS );
+		foreach ( $log as $day => $views ) {
+			if ( $day >= $today ) { break; }
+			if ( ! $out['since'] || $day <= $week ) { $out['since'] = $day; }
+		}
+		foreach ( $out['videos'] as &$v ) { if ( $out['since'] && isset( $log[ $out['since'] ][ $v['id'] ] ) ) { $v['was'] = (int) $log[ $out['since'] ][ $v['id'] ]; } }
+		unset( $v );
+	}
+	set_transient( 'studio_channel', $out, $out['ok'] ? 30 * MINUTE_IN_SECONDS : 5 * MINUTE_IN_SECONDS );
 	return $out;
 }
 

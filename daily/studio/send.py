@@ -2,7 +2,7 @@
 
 Each file is a list of items. "key" is a permanent id: a known key only gets its EMPTY fields filled, and a deleted
 item stays deleted, so this never overwrites the owner's work. Fields: key, title, format (video, short, article),
-topic, stage, date (2027-01-07), keyword, hook, script, description, tags, thumb, notes.
+topic, stage, date (2027-01-07), keyword, hook, script, description, tags, thumb, notes, play (review format, a key of PLAYS in studio/review.js).
 This repository is public: put nothing private in these files.
 """
 import base64, glob, json, os, sys, urllib.error, urllib.request
@@ -31,5 +31,5 @@ if s != 401: sys.exit(1)
 
 items = [i for f in sorted(glob.glob('daily/studio/*.json')) for i in json.load(open(f, encoding='utf8'))]
 assert len({i['key'] for i in items}) == len(items), 'two items share a key'
-s, r = ask(good + 'api.php?do=import', {'items': items}, auth=True)
-note('notice' if s == 200 else 'error', f'import answers {s}: {r[:200]}'); sys.exit(s != 200)
+s, r = ask(good + 'api.php?do=import', {'items': items, 'check': True}, auth=True)
+note('notice' if s == 200 else 'error', f'import answers {s}: {r[:1500]}'); sys.exit(s != 200)
