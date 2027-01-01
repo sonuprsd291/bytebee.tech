@@ -15,7 +15,7 @@ const STUDIO_TOPICS  = array( 'Phone review', 'Laptop review', 'Gadget review', 
 /* Text fields and the most characters each may hold. */
 const STUDIO_TEXT = array(
 	'title' => 200, 'topic' => 40, 'keyword' => 120, 'hook' => 400, 'script' => 60000, 'description' => 5000,
-	'tags' => 500, 'thumb' => 120, 'notes' => 20000, 'link' => 500, 'design' => 400, 'play' => 20, 'review' => 60000,
+	'tags' => 500, 'thumb' => 120, 'notes' => 20000, 'link' => 500, 'design' => 400, 'play' => 20, 'review' => 60000, 'why' => 160,
 );
 
 /* Registered only while the Studio runs: the website never sees these items. */
@@ -60,8 +60,10 @@ function studio_clean( $in ) {
 	$out['link']  = preg_match( '#^https://#', $out['link'] ) ? esc_url_raw( $out['link'] ) : '';
 	$out['format'] = isset( $in['format'] ) && in_array( $in['format'], STUDIO_FORMATS, true ) ? $in['format'] : 'video';
 	$out['stage']  = isset( $in['stage'] ) && in_array( $in['stage'], STUDIO_STAGES, true ) ? $in['stage'] : 'idea';
-	$date          = isset( $in['date'] ) ? (string) $in['date'] : '';
-	$out['date']   = preg_match( '/^(\d{4})-(\d\d)-(\d\d)$/', $date, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ? $date : '';
+	foreach ( array( 'date', 'due' ) as $k ) {   /* due: the last day a time-sensitive idea is worth posting. */
+		$date      = isset( $in[ $k ] ) && is_scalar( $in[ $k ] ) ? (string) $in[ $k ] : '';
+		$out[ $k ] = preg_match( '/^(\d{4})-(\d\d)-(\d\d)$/', $date, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ? $date : '';
+	}
 	foreach ( array( 'parent', 'article', 'rev', 'cover' ) as $k ) { $out[ $k ] = isset( $in[ $k ] ) ? absint( $in[ $k ] ) : 0; }
 	$out['key']  = isset( $in['key'] ) ? sanitize_key( $in['key'] ) : '';
 	$out['star'] = ! empty( $in['star'] );

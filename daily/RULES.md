@@ -143,4 +143,5 @@ The owner's private planner for Shorts, long videos and articles. Code: `studio/
 - It reads the website's articles (live, scheduled, drafts) by itself. Publishing still goes through `daily/posts/`.
 - Focus (owner, 1 January 2027): 60 to 70 percent gadget and tech reviews (phones, laptops, gadgets, audio, marketplace finds, buying guides), the rest news, updates, AI, fixes and apps. Keep new ideas in that mix.
 - Review formats, test lists, hooks and the channels they were learned from are in `studio/review.js`. Give a review item `play` (a key of `PLAYS`) so the owner gets its sections and shots. Never fill in test results: only the owner's own notes count as hands-on.
+- Time-sensitive topics (launches, price changes, rule changes): give the item `due` and `why`, a `date` on or before `due`, sources in `notes`, and blanks in (brackets) for anything not official yet.
 - Reviewer and news feeds are in `STUDIO_FEEDS` (`studio/inc.php`). The workflow's annotation shows each feed's answer and how many stories it gave.

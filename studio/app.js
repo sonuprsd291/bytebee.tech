@@ -30,16 +30,18 @@ function tasks(stage, it) {
   if (stage === 'idea') {
     a = ['Title says what the viewer gets', 'Hook written'];
     if (news) a.push('Official source or two reports found');
-    if (rev) a.push('Product bought or on the way', 'Watched two other reviews, noted what they missed');
+    if (rev) a.push(t === 'Buying guide' ? 'Facts come from official pages or two reports' : 'Product bought or on the way', 'Watched two other reviews, noted what they missed');
     if (f === 'article') a.push('No ByteBee article answers this already');
   } else if (stage === 'script') {
     a = f === 'article' ? ['Answer is in the first two sentences', 'Sources linked beside the claims', 'Two links to other ByteBee articles'] : ['Script written', 'Read aloud once'];
-    if (rev) a.push('Used it myself, every test written down', 'Price checked today', 'Says how I got the product');
+    if (t === 'Buying guide') a.push('Price checked today', 'Says which ones I have used and which I have not');
+    else if (rev) a.push('Used it myself, every test written down', 'Price checked today', 'Says how I got the product');
     if (t === 'Updates') a.push('List of phones that get it checked');
     if (t === 'AI') a.push(f === 'article' ? 'Tried the tool myself' : 'Screen recordings saved');
   } else if (stage === 'film') {
     a = ['Lens cleaned, sound tested', 'Talking parts filmed'];
-    if (rev) a.push('Close-ups and in-use shots', 'Each test filmed in one take', 'Price on camera or on screen');
+    if (t === 'Buying guide') a.push('Price on camera or on screen');
+    else if (rev) a.push('Close-ups and in-use shots', 'Each test filmed in one take', 'Price on camera or on screen');
     else a.push(news || t === 'AI' ? 'Screen shots and recordings' : 'Cutaway shots');
   } else if (stage === 'edit') {
     a = f === 'short' ? ['Starts on the hook, no intro', 'Captions added', 'Loops or ends cleanly'] : ['First 15 seconds tightened', 'Chapters noted', 'Thumbnail made'];
@@ -122,9 +124,15 @@ var put = function (it) { var k = S.items.findIndex(function (i) { return i.id =
 var open_ = function () { return S.items.filter(function (i) { return i.stage !== 'posted'; }); };
 var shown = function () {
   var q = UI.q.toLowerCase();
-  return S.items.filter(function (i) { return (!UI.format || i.format === UI.format) && (!UI.topic || i.topic === UI.topic) && (!q || (i.title + ' ' + i.keyword + ' ' + i.notes + ' ' + i.hook).toLowerCase().indexOf(q) > -1); });
+  return S.items.filter(function (i) { return (!UI.hot || hot(i)) && (!UI.format || i.format === UI.format) && (!UI.topic || i.topic === UI.topic) && (!q || (i.title + ' ' + i.keyword + ' ' + i.notes + ' ' + i.hook).toLowerCase().indexOf(q) > -1); });
 };
-var byDate = function (a, b) { return b.star - a.star || (a.date || '9999').localeCompare(b.date || '9999') || a.id - b.id; };
+/* Time-sensitive ideas come first, in the order they must go out. */
+var hot = function (i) { return !!i.due && i.stage !== 'posted' && i.due >= today(); }, missed = function (i) { return !!i.due && i.stage !== 'posted' && i.due < today(); };
+var goBy = function (i) { return i.date && i.date < i.due ? i.date : i.due; };
+var byHot = function (a, b) { return hot(b) - hot(a) || (hot(a) ? goBy(a).localeCompare(goBy(b)) || a.due.localeCompare(b.due) : 0); };
+var left = function (i) { var n = Math.round((at(i.due) - at(today())) / 864e5); return n < 1 ? 'Last day' : n === 1 ? '1 day left' : n + ' days left'; };
+var heat = function (i) { return hot(i) ? '<span class="hot' + (i.due <= plus(today(), 2) ? ' now' : '') + '">' + ic('clock') + left(i) + '</span>' : missed(i) ? '<span class="late">Window passed</span>' : ''; };
+var byDate = function (a, b) { return byHot(a, b) || b.star - a.star || (a.date || '9999').localeCompare(b.date || '9999') || a.id - b.id; };
 var progress = function (i) { var t = tasks(i.stage, i), n = t.filter(function (x) { return i.done.indexOf(x) > -1; }).length; return { n: n, of: t.length, next: t.find(function (x) { return i.done.indexOf(x) < 0; }) }; };
 var late = function (i) { return i.date && i.date < today() && i.stage !== 'posted'; };
 
@@ -134,7 +142,7 @@ var I = {
   calendar: '<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>', ideas: '<path d="M9 17.5h6M10 20.5h4M8.5 14.5a6 6 0 1 1 7 0c-.6.6-.9 1.2-1 2.5h-5c-.1-1.300-.4-1.900-1-2.500z"/>',
   desk: '<path d="M6 4.500h12V20H6zM9 3h6v3H9zM9 11.500l1.500 1.500 3-3.500M9 16.500h6"/>',
   film: '<path d="M3.5 7h11.500v10H3.500zM15 10.500l5.500-3v9l-5.500-3z"/>', results: '<path d="M4 20h16M6.500 16.500v-5M12 16.500V5M17.500 16.500V9"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', left: '<path d="m14.5 6-6 6 6 6"/>', right: '<path d="m9.5 6 6 6-6 6"/>', search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',
+  clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', left: '<path d="m14.5 6-6 6 6 6"/>', right: '<path d="m9.5 6 6 6-6 6"/>', search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',
   play: '<path d="M8 5.5v13l10.500-6.500z"/>', pause: '<path d="M8 5.5v13M16 5.5v13"/>', check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>', star: '<path d="m12 4 2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/>',
   more: '<path d="M5.500 12h.01M12 12h.01M18.500 12h.01" stroke-width="3"/>', list: '<path d="M4 6.500h16M4 12h16M4 17.500h16"/>', copy: '<path d="M9 9h11v11H9zM15 9V4H4v11h5"/>', bin: '<path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7"/>', out: '<path d="M14 4.500H5v15h9M10.500 12H20M16.500 8.500 20 12l-3.500 3.500"/>', theme: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/>', down: '<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>', link: '<path d="M13.500 5H19v5.500M19 5l-8 8M10 6H5v13h13v-5"/>',
   video: '<path d="M3.5 6.5h17v11h-17zM10.5 9.7v4.600l4-2.300z"/>', short: '<path d="M7.5 3.5h9v17h-9zM11 9.700v4.600l3-2.300z"/>', article: '<path d="M5.5 3.5h13v17h-13zM8.5 8h7M8.5 12h7M8.5 16h4"/>'
@@ -159,14 +167,14 @@ function cover(i, big) {
 }
 function card(i) {
   var p = progress(i), st = stagesFor(i.format), nx = st[st.indexOf(i.stage) + 1];
-  return '<article class="card" draggable="true" data-id="' + i.id + '"><a class="cl" href="#/item/' + i.id + '">' + cover(i) + '<span class="cb"><strong>' + esc(i.title) + '</strong><span class="cm">' + tag(i.topic) + (i.date ? '<span class="' + (late(i) ? 'late' : '') + '">' + when(i.date) + '</span>' : '') + '</span></span></a>' +
+  return '<article class="card" draggable="true" data-id="' + i.id + '"><a class="cl" href="#/item/' + i.id + '">' + cover(i) + '<span class="cb"><strong>' + esc(i.title) + '</strong><span class="cm">' + tag(i.topic) + (i.date ? '<span class="' + (late(i) ? 'late' : '') + '">' + when(i.date) + '</span>' : '') + heat(i) + '</span></span></a>' +
     '<div class="cf"><span class="bar" role="img" aria-label="' + p.n + ' of ' + p.of + ' steps done"><i style="width:' + p.n / p.of * 100 + '%"></i></span>' + iconBtn('star', i.star ? 'Remove star' : 'Star', 'star', i.id, 'mini' + (i.star ? ' on' : '')) + (nx ? '<button class="mini next" data-act="advance" data-v="' + i.id + '">' + stageName(nx, i.format) + ic('right') + '</button>' : '') + '</div></article>';
 }
 function row(i, plain) {
-  return '<a class="row" href="#/item/' + i.id + '">' + cover(i) + '<span class="rt"><strong>' + esc(i.title) + '</strong><span class="cm">' + tag(i.topic) + '<span>' + FORMATS[i.format] + '</span>' + (plain ? '' : '<span>' + stageName(i.stage, i.format) + '</span>') + '</span></span>' + (i.date ? '<span class="rd' + (late(i) ? ' late' : '') + '">' + when(i.date) + '</span>' : '') + '</a>';
+  return '<a class="row" href="#/item/' + i.id + '">' + cover(i) + '<span class="rt"><strong>' + esc(i.title) + '</strong><span class="cm">' + tag(i.topic) + '<span>' + FORMATS[i.format] + '</span>' + (plain ? '' : '<span>' + stageName(i.stage, i.format) + '</span>') + heat(i) + '</span></span>' + (i.date ? '<span class="rd' + (late(i) ? ' late' : '') + '">' + when(i.date) + '</span>' : '') + '</a>';
 }
 function filters(extra) {
-  return '<div class="filters"><select data-ui="format" aria-label="Show format">' + fmtOpts(UI.format, 'All formats') + '</select><select data-ui="topic" aria-label="Show topic">' + topicOpts(UI.topic, 'All topics') + '</select><input type="search" data-ui="q" value="' + esc(UI.q) + '" placeholder="Search" aria-label="Search">' + (UI.format || UI.topic || UI.q ? btn('clear', 'Clear') : '') + (extra || '') + '</div>';
+  return '<div class="filters"><select data-ui="format" aria-label="Show format">' + fmtOpts(UI.format, 'All formats') + '</select><select data-ui="topic" aria-label="Show topic">' + topicOpts(UI.topic, 'All topics') + '</select><input type="search" data-ui="q" value="' + esc(UI.q) + '" placeholder="Search" aria-label="Search">' + (view === 'board' ? '<button type="button" class="btn' + (UI.hot ? ' on' : '') + '" data-act="onlyhot" aria-pressed="' + !!UI.hot + '">' + ic('clock') + 'Time-sensitive</button>' : '') + (UI.format || UI.topic || UI.q || UI.hot ? btn('clear', 'Clear') : '') + (extra || '') + '</div>';
 }
 var seg = function (act, list, v, label) { return '<div class="seg" role="group" aria-label="' + label + '">' + list.map(function (o) { return '<button type="button" data-act="' + act + '" data-v="' + o[0] + '" aria-pressed="' + (o[0] === v) + '">' + (o[2] ? ic(o[2]) : '') + o[1] + '</button>'; }).join('') + '</div>'; };
 
@@ -193,10 +201,16 @@ function mixCard() {
   return '<div class="mix"><p><b>' + x.pct + '% reviews</b><span>' + x.n + ' of ' + x.of + (x.cal ? ' planned this week and next' : ' on your board') + '</span></p><div class="mixb" role="img" aria-label="' + x.pct + ' percent reviews, goal ' + g + '"><em style="left:' + Math.max(0, g - 5) + '%;width:10%"></em><i style="width:' + x.pct + '%"></i></div>' +
     '<p class="cm">' + (!x.of ? 'Plan something to see your mix.' : low ? 'Add ' + x.need + (x.need > 1 ? ' reviews' : ' review') + ' to reach ' + g + '%.' : x.pct > g + 15 ? 'Plenty of reviews. Room for news, AI or a fix.' : 'On target. Your goal is ' + g + '%.') + '</p>' + (low ? '<button class="btn" data-act="feed" data-v="plays">' + ic('ideas') + 'Pick a review format</button>' : '') + '</div>';
 }
+function hotList() {
+  var L = S.items.filter(hot).sort(byHot), old = S.items.filter(missed).length; if (!L.length && !old) return '';
+  return '<section class="hots"><div class="h2r"><h2>Make these first</h2>' + (old ? btn('dropold', old + (old > 1 ? ' windows' : ' window') + ' passed, clear', '', 'text') : '') + (L.length > 5 ? btn('onlyhot', 'See all ' + L.length, '', 'text') : '') + '</div>' + (L.length ? '<ol class="rows">' + L.slice(0, 5).map(function (i) {
+    return '<li class="row"><a href="#/item/' + i.id + '" tabindex="-1" aria-hidden="true">' + cover(i) + '</a><span class="rt"><strong><a href="#/item/' + i.id + '">' + esc(i.title) + '</a></strong>' + (i.why ? '<span class="why">' + esc(i.why) + '</span>' : '') + '<span class="cm">' + tag(i.topic) + '<span>' + FORMATS[i.format] + '</span><span>' + stageName(i.stage, i.format) + '</span></span></span><span class="hr">' + heat(i) + '<span>' + (i.date ? (late(i) ? 'Was due ' : 'Post ') + when(i.date).replace(/^(Today|Tomorrow|Yesterday)/, function (x) { return x.toLowerCase(); }) : 'No day yet') + '</span></span><a class="btn" href="#/item/' + i.id + '">' + (words(i.script) > 20 ? 'Open script' : 'Open') + '</a></li>';
+  }).join('') + '</ol>' : '') + '</section>';
+}
 var V = {};
 V.today = function () {
   var t = today(), open = open_(), rank = Object.keys(STAGES);
-  var focus = open.slice().sort(function (a, b) { return (late(b) - late(a)) || b.star - a.star || (a.date && a.date <= plus(t, 3) ? a.date : '9999').localeCompare(b.date && b.date <= plus(t, 3) ? b.date : '9999') || rank.indexOf(b.stage) - rank.indexOf(a.stage) || a.id - b.id; })[0];
+  var focus = open.slice().sort(function (a, b) { var n = plus(t, 3), x = hot(a) && goBy(a) <= n, y = hot(b) && goBy(b) <= n; return y - x || (x ? byHot(a, b) : 0) || (late(b) - late(a)) || b.star - a.star || (a.date && a.date <= plus(t, 3) ? a.date : '9999').localeCompare(b.date && b.date <= plus(t, 3) ? b.date : '9999') || rank.indexOf(b.stage) - rank.indexOf(a.stage) || a.id - b.id; })[0];
   var due = open.filter(function (i) { return i.date && i.date <= plus(t, 7) && i !== focus; }).sort(byDate), ideas = open.filter(function (i) { return i.stage === 'idea' && !i.date && i !== focus; }).sort(byDate);
   var going = open.filter(function (i) { return i.stage !== 'idea' && i !== focus && due.indexOf(i) < 0; }).sort(byDate);
   var hour = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: 'numeric', hourCycle: 'h23' }).format(new Date());
@@ -209,10 +223,10 @@ V.today = function () {
   }).join('');
   var pipe = rank.slice(0, 5).map(function (s) { var n = open.filter(function (i) { return i.stage === s; }).length; return '<button data-act="gostage" data-v="' + s + '"' + (n ? '' : ' class="zero"') + '><b>' + n + '</b>' + STAGES[s] + '</button>'; }).join('');
   return head((hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'), btn('planweek', 'Plan my week', 'calendar') + btn('new', 'New idea', 'plus', 'bee'), fmt(t, { weekday: 'long', day: 'numeric', month: 'long' })) +
-    '<div class="top">' + (focus ? '<section class="focus"><a href="#/item/' + focus.id + '">' + cover(focus, 1) + '</a><div><p class="over">Work on this next' + (focus.date ? ' <span class="' + (late(focus) ? 'late' : '') + '">' + when(focus.date) + '</span>' : '') + '</p><h2><a href="#/item/' + focus.id + '">' + esc(focus.title) + '</a></h2><p class="cm">' + tag(focus.topic) + '<span>' + FORMATS[focus.format] + '</span><span>' + stageName(focus.stage, focus.format) + ', ' + fp.n + ' of ' + fp.of + ' done</span></p>' +
+    '<div class="top">' + (focus ? '<section class="focus"><a href="#/item/' + focus.id + '">' + cover(focus, 1) + '</a><div><p class="over">Work on this next' + (focus.date ? '<span class="' + (late(focus) ? 'late' : '') + '">, for ' + when(focus.date).replace(/^(Today|Tomorrow|Yesterday)/, function (x) { return x.toLowerCase(); }) + '</span>' : '') + '</p><h2><a href="#/item/' + focus.id + '">' + esc(focus.title) + '</a></h2><p class="cm">' + tag(focus.topic) + '<span>' + FORMATS[focus.format] + '</span><span>' + stageName(focus.stage, focus.format) + ', ' + fp.n + ' of ' + fp.of + ' done</span></p>' +
       '<div class="acts">' + (fp.next ? '<button class="btn bee" data-act="tick" data-v="' + focus.id + '" data-task="' + esc(fp.next) + '">' + ic('check') + esc(fp.next) + '</button>' : btn('advance', 'Move to ' + stageName(fn, focus.format), 'right', 'bee', focus.id)) + '<a class="btn" href="#/item/' + focus.id + '">Open</a></div></div></section>' : '<section class="focus none">' + empty('Nothing in the pipeline. Save your first idea.', btn('new', 'New idea', 'plus', 'bee')) + '</section>') +
     '<section class="goals"><header><h2>Posted this week</h2>' + btn('goals', 'Change', '', 'text') + '</header>' + (goals() || '<p class="cm">No weekly goals set.</p>') + mixCard() + '</section></div>' +
-    '<div class="pipe" aria-label="Items in each stage">' + pipe + '</div><div class="week">' + week + '</div>' +
+    hotList() + '<div class="pipe" aria-label="Items in each stage">' + pipe + '</div><div class="week">' + week + '</div>' +
     '<div class="two"><section><h2>Coming up</h2>' + (due.length ? '<div class="rows">' + due.map(function (i) { return row(i); }).join('') + '</div>' : empty('No other dates in the next 7 days.', btn('planweek', 'Plan my week'))) +
     (going.length ? '<h2>In progress, no date</h2><div class="rows">' + going.slice(0, 6).map(function (i) { return row(i); }).join('') + '</div>' : '') + '</section><section><h2>Ideas waiting</h2>' +
     (ideas.length ? '<div class="rows">' + ideas.slice(0, 6).map(function (i) { return row(i, 1); }).join('') + '</div>' + (ideas.length > 6 ? '<a class="more" href="#/board">All ' + ideas.length + ' ideas</a>' : '') : empty('No ideas waiting.', '<a class="btn" href="#/ideas">Find ideas</a>')) + '</section></div>';
@@ -415,7 +429,7 @@ function composer(pre) {
     '<fieldset class="fmts"><legend>Format</legend>' + Object.keys(FORMATS).map(function (k) { return '<label><input type="radio" name="format" value="' + k + '"' + (k === f ? ' checked' : '') + '><span>' + ic(k) + FORMATS[k] + '</span></label>'; }).join('') + '</fieldset>' +
     [['Reviews', R.is, ''], ['Everything else', other, btn('newtopic', 'Add a topic', 'plus', 'dash')]].map(function (g) { return '<fieldset class="tops"><legend>' + g[0] + '</legend>' + S.topics.filter(g[1]).map(function (t) { return '<label style="--c:' + color(t) + '"><input type="radio" name="topic" value="' + esc(t) + '"' + (t === (pre.topic || UI.topic) ? ' checked' : '') + '><span>' + esc(t) + '</span></label>'; }).join('') + g[2] + '</fieldset>'; }).join('') +
     '<div class="cplay" hidden><label class="f"><span>Review format</span><select name="play">' + playOpts(f, pre.play || '') + '</select></label><div class="hooks"></div></div>' +
-    '<div class="crow"><label>Post on <input type="date" name="date" value="' + esc(pre.date || '') + '"></label><label class="chk"><input type="checkbox" name="outline" checked>Start with a script outline</label></div><footer><button class="btn" name="go" value="more">Save and add another</button><button class="btn bee" name="go" value="open">Save and open</button></footer></form>');
+    '<div class="crow"><label>Post on <input type="date" name="date" value="' + esc(pre.date || '') + '"></label><label>Urgent until <input type="date" name="due"></label><label class="chk"><input type="checkbox" name="outline" checked>Start with a script outline</label></div><footer><button class="btn" name="go" value="more">Save and add another</button><button class="btn bee" name="go" value="open">Save and open</button></footer></form>');
   cplay(); $('#dlg .big').focus();
 }
 /* The review format shows only for review topics, with titles to start from. */
@@ -433,9 +447,9 @@ function planDialog() {
   open_().forEach(function (i) { if (i.date in load) load[i.date]++; });
   var all = open_().filter(function (i) { return i.date in load; }), rn = all.filter(function (i) { return R.is(i.topic); }).length, tn = all.length;
   ['video', 'short'].forEach(function (f) {
-    var has = open_().filter(function (i) { return i.format === f && i.date in load; }).length, pool = open_().filter(function (i) { return i.format === f && !i.date; }).sort(function (a, b) { return b.star - a.star || rank.indexOf(b.stage) - rank.indexOf(a.stage) || a.id - b.id; });
+    var has = open_().filter(function (i) { return i.format === f && i.date in load; }).length, pool = open_().filter(function (i) { return i.format === f && !i.date; }).sort(function (a, b) { return byHot(a, b) || b.star - a.star || rank.indexOf(b.stage) - rank.indexOf(a.stage) || a.id - b.id; });
     for (var k = has; k < S.goals[f] && pool.length; k++) {
-      var want = (rn + .5) / (tn + 1) < S.goals.reviews / 100, at_ = Math.max(0, pool.findIndex(function (i) { return R.is(i.topic) === want; })), it = pool.splice(at_, 1)[0], first = f === 'video' || it.stage === 'idea' ? 2 : 1, d = Object.keys(load).filter(function (x) { return x >= plus(t, first); }).sort(function (a, b) { return load[a] - load[b] || a.localeCompare(b); })[0];
+      var want = (rn + .5) / (tn + 1) < S.goals.reviews / 100, at_ = hot(pool[0]) ? 0 : Math.max(0, pool.findIndex(function (i) { return R.is(i.topic) === want; })), it = pool.splice(at_, 1)[0], first = f === 'video' || it.stage === 'idea' ? 2 : 1, d = (hot(it) ? [t].concat(Object.keys(load)) : []).filter(function (x, k, a) { return x <= it.due && a.indexOf(x) === k; }).concat(hot(it) ? [] : Object.keys(load).filter(function (x) { return x >= plus(t, first); })).sort(function (a, b) { return load[a] - load[b] || a.localeCompare(b); })[0];
       load[d]++; rows.push([it, d]); tn++; if (R.is(it.topic)) rn++;
     }
   });
@@ -466,7 +480,7 @@ var field = function (it, name, label, max, rows, ph, count) { return F(name, la
 var tabsFor = function (it) { var f = it.format; return [['plan', 'Plan']].concat(R.is(it.topic) ? [['review', 'Review']] : [], [['script', f === 'article' ? 'Write' : 'Script'], ['thumb', f === 'article' ? 'Picture' : f === 'short' ? 'Cover' : 'Thumbnail'], ['post', 'Publish']]); };
 function openItem(it) {
   if (E && E.it.id === it.id) return;
-  closeItem(); E = { it: it, dirty: false, busy: false }; UI.tab = { idea: 'plan', script: 'script', film: 'script', edit: 'thumb', ready: 'post', posted: 'post' }[it.stage];
+  closeItem(); E = { it: it, dirty: false, busy: false }; UI.tab = it.stage === 'idea' && words(it.script) > 20 ? 'script' : { idea: 'plan', script: 'script', film: 'script', edit: 'thumb', ready: 'post', posted: 'post' }[it.stage];
   $('#sheet').hidden = false; paint(); document.body.classList.add('lock');
   document.title = it.title + ' | ByteBee Studio'; $('#sheet').scrollTop = 0; $('#sheet .close').focus({ preventScroll: true });
 }
@@ -474,7 +488,7 @@ function closeItem() { if (!E) return; flush(); E = null; $('#sheet').hidden = t
 function paint() {
   var it = E.it;
   $('#sheet').innerHTML = '<form class="sheet" data-form="item" autocomplete="off"><header class="sh">' + iconBtn('close', 'Back', 'left', null, 'close') + '<span id="saved" role="status">Saved</span>' + iconBtn('istar', 'Star', 'star', null, it.star ? 'on' : '') + iconBtn('dup', 'Make a copy', 'copy') + iconBtn('trash', 'Delete', 'bin') + '</header>' +
-    '<div class="ih"><textarea name="title" class="title" rows="1" maxlength="200" aria-label="Title" placeholder="Title">' + esc(it.title) + '</textarea><div class="meta"><select name="format" aria-label="Format">' + fmtOpts(it.format) + '</select><select name="topic" aria-label="Topic">' + topicOpts(it.topic) + '</select><label>Post on <input type="date" name="date" value="' + esc(it.date) + '"></label></div></div>' +
+    '<div class="ih"><textarea name="title" class="title" rows="1" maxlength="200" aria-label="Title" placeholder="Title">' + esc(it.title) + '</textarea><div class="meta"><select name="format" aria-label="Format">' + fmtOpts(it.format) + '</select><select name="topic" aria-label="Topic">' + topicOpts(it.topic) + '</select><label>Post on <input type="date" name="date" value="' + esc(it.date) + '"></label><label title="The last day this is worth posting. Leave empty if it can wait.">Urgent until <input type="date" name="due" value="' + esc(it.due) + '"></label></div></div>' +
     '<div class="ib"><aside id="flow"></aside><div class="im"><div class="tabs show" role="group" aria-label="Part">' + tabsFor(it).map(function (t) { return '<button type="button" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div id="pane"></div></div></div></form>';
   flow(); pane(); grow($('.title'));
 }
@@ -659,7 +673,8 @@ var A = {
   layout: function (v) { LS.studioLayout = UI.layout = v; draw(true); }, sort: function (v) { UI.sort = v; draw(true); }, col: function (v) { UI.col = v; draw(true); }, feed: function (v) { UI.feed = v; if (view !== 'ideas') { location.hash = '#/ideas'; return; } draw(true); }, best: function (v) { UI.best = v; draw(true); },
   useplay: function (v) { composer({ play: v, format: R.PLAYS[v].f, topic: { market: 'Marketplace finds', cheap: 'Marketplace finds', best: 'Buying guide', old: 'Phone review', first: 'Phone review' }[v] || 'Gadget review' }); }, newreview: function () { composer({ topic: 'Gadget review', play: 'single', format: 'video' }); },
   title: function (v, el) { var t = $('#dlg').open ? $('#dlg .big') : $('#sheet .title'); t.value = el.textContent; t.dispatchEvent(new Event('input', { bubbles: true })); t.focus(); var m = /\([^)]*\)/.exec(t.value); if (m) t.setSelectionRange(m.index, m.index + m[0].length); },
-  clear: function () { UI.format = UI.topic = UI.q = ''; draw(true); }, gostage: function (v) { UI.col = v; A.clear(); location.hash = '#/board'; },
+  onlyhot: function () { UI.hot = !UI.hot; if (view !== 'board') { location.hash = '#/board'; return; } draw(true); }, dropold: function () { S.items.filter(missed).forEach(function (i) { change(i, { due: '' }, 1); }); draw(true); toast('Deadlines removed. The ideas are still on your board.'); },
+  clear: function () { UI.hot = false; UI.format = UI.topic = UI.q = ''; draw(true); }, gostage: function (v) { UI.col = v; A.clear(); location.hash = '#/board'; },
   month: function (v) { if (v === '0') UI.month = today().slice(0, 7); else { var d = at(UI.month + '-15'); d.setUTCMonth(d.getUTCMonth() + +v); UI.month = d.toISOString().slice(0, 7); } draw(true); },
   star: function (v) { var i = find(v); change(i, { star: !i.star }); }, advance: function (v) { advance(find(v)); },
   tick: function (v, el) { var i = find(v), t = el.dataset.task; change(i, { done: i.done.concat(t) }); },
@@ -673,6 +688,7 @@ var A = {
     if (k[0] === 'site') { var a = S.articles.find(function (x) { return x.id === +k[1]; }); d = { title: a.title, topic: a.topics.map(function (x) { return map[x]; }).filter(Boolean)[0] || 'How-to and fixes', notes: 'From the article: ' + (a.url || a.title) }; }
     else { var r = S.radar[+k[1]]; d = r.kind === 'makers' ? { title: r.title, topic: guess(r.title) || 'Gadget review', notes: 'Seen on ' + r.source + '\n' + r.url + '\nMake your own version: your product, your tests, your own title.' } : { title: r.title, topic: FTOPIC[r.kind], keyword: r.kind === 'trends' ? r.title : '', notes: (r.about ? r.about + '\n' : '') + 'Source: ' + r.source + '\n' + (r.url || r.title) + '\nWrite your own title and check the facts with a second source.' }; }
     el.disabled = true;
+    if (/^(news|trends)$/.test((S.radar && S.radar[+k[1]] || {}).kind) && k[0] === 'feed') { d.due = plus(today(), 3); d.why = 'In the news now'; }
     try { var it = await create(Object.assign(d, { format: v })); draw(true); toast('Saved to your board', 'Open it', function () { location.hash = '#/item/' + it.id; }); } catch (e) { el.disabled = false; trouble(e); }
   },
   addall: async function (v, el) {
@@ -703,7 +719,7 @@ var A = {
   outline: function () { var t = $('#script'), o = outline(E.it); t.value = t.value.trim() ? t.value.replace(/\s+$/, '') + '\n\n' + o : o; t.dispatchEvent(new Event('input', { bubbles: true })); t.focus(); t.setSelectionRange(0, 0); t.scrollTop = 0; },
   shot: function () { var t = $('#script'); insert((t.selectionEnd && t.value[t.selectionEnd - 1] !== '\n' ? '\n' : '') + '[Shot: ]\n', t); t.setSelectionRange(t.selectionEnd - 2, t.selectionEnd - 2); },
   trash: async function () { var id = E.it.id; try { await settle(); } catch (e) { trouble(e); return; } if (await gone([id])) { location.hash = '#/' + view; draw(true); } },
-  dup: async function () { try { await settle(); var it = await create(Object.assign({}, E.it, { id: 0, title: E.it.title.slice(0, 190) + ' (copy)', stage: 'idea', date: '', link: '', done: [], shots: [], star: false })); location.hash = '#/item/' + it.id; toast('Copy made'); } catch (e) { trouble(e); } },
+  dup: async function () { try { await settle(); var it = await create(Object.assign({}, E.it, { id: 0, title: E.it.title.slice(0, 190) + ' (copy)', stage: 'idea', date: '', link: '', done: [], shots: [], star: false, due: '' })); location.hash = '#/item/' + it.id; toast('Copy made'); } catch (e) { trouble(e); } },
   shorts: async function (v, el) {
     var it = E.it, kids = S.items.filter(function (i) { return i.parent === it.id; }).length, n = kids ? 1 : 3; el.disabled = true;
     try { await settle(); for (var k = 1; k <= n; k++) await create({ title: 'Short ' + (kids + k) + ': ' + it.title, format: 'short', topic: it.topic, keyword: it.keyword, parent: it.id }); toast(n > 1 ? '3 Shorts added to Ideas' : 'Short added to Ideas'); } catch (e) { trouble(e); } if (E && E.it === it) pane();
@@ -718,7 +734,7 @@ var A = {
   },
   brief: function () {
     var i = E.it, L = function (n, x) { return x ? n + ': ' + x + '\n' : ''; };
-    copy('Write the ' + (i.format === 'article' ? 'article' : 'script') + ' for this ByteBee ' + FORMATS[i.format].toLowerCase() + '.\n\n' + L('Title', i.title) + L('Topic', i.topic) + L('Search phrase', i.keyword) + L('Hook', i.hook) + (R.is(i.topic) ? L('Review format', i.play && R.PLAYS[i.play] ? R.PLAYS[i.play].name + '. Sections: ' + R.PLAYS[i.play].plan.join(' / ') : '') + L('\nMy own test notes, use only these for hands-on claims', R.script(Object.assign({}, i, { format: 'video' }))) : '') + L('Posting day', i.date) + L('Notes and sources', i.notes) + (i.script ? '\nWhat I have so far:\n' + i.script + '\n' : '') +
+    copy('Write the ' + (i.format === 'article' ? 'article' : 'script') + ' for this ByteBee ' + FORMATS[i.format].toLowerCase() + '.\n\n' + L('Title', i.title) + L('Topic', i.topic) + L('Search phrase', i.keyword) + L('Hook', i.hook) + (R.is(i.topic) ? L('Review format', i.play && R.PLAYS[i.play] ? R.PLAYS[i.play].name + '. Sections: ' + R.PLAYS[i.play].plan.join(' / ') : '') + L('\nMy own test notes, use only these for hands-on claims', R.script(Object.assign({}, i, { format: 'video' }))) : '') + L('Posting day', i.date) + L('Time-sensitive until', i.due ? i.due + (i.why ? ' (' + i.why + ')' : '') : '') + L('Notes and sources', i.notes) + (i.script ? '\nWhat I have so far:\n' + i.script + '\n' : '') +
       (i.format !== 'article' && S.goals.hinglish ? '\nSpoken Hinglish in Roman letters, the way ByteBee talks on YouTube. Title, description and tags in English. ' : '\nPlain English for people in India. ') + (i.format === 'short' ? 'Under 60 seconds spoken, about 130 words. ' : i.format === 'video' ? '5 to 8 minutes spoken. ' : '700 to 1,200 words with sources. ') + (i.format === 'article' ? '' : 'Put section names on their own line in [square brackets] and shots as [Shot: what to film]. ') + 'Check facts and prices today. Do not invent tests or hands-on claims. Also give me 3 titles, thumbnail words, a description and tags.', 'Brief copied. Paste it into your ByteBee project chat.');
   },
   prompter: function () { var t = spoken(E.it.script); t ? prompter(t) : toast('Write the script first.'); },
@@ -768,7 +784,7 @@ document.addEventListener('submit', async function (e) {
     if (k === 'goals') { S.goals = (await api('goals', { goals: { video: +f.video.value, short: +f.short.value, article: +f.article.value, reviews: +f.reviews.value } })).goals; shut(); draw(true); }
     if (k === 'plan') { var n = 0; $$('select', f).forEach(function (s) { if (s.value) { n++; change(find(s.name.slice(1)), { date: s.value }, 1); } }); shut(); draw(true); await line; toast(n ? n + ' added to your calendar' : 'Nothing added'); }
     if (k === 'new') {
-      var d = { title: f.elements.title.value, format: f.elements.format.value, topic: f.elements.topic.value || '', date: f.elements.date.value, play: R.is(f.elements.topic.value) ? f.elements.play.value : '' }, again = b && b.value === 'more'; LS.studioFormat = d.format;
+      var d = { title: f.elements.title.value, format: f.elements.format.value, topic: f.elements.topic.value || '', date: f.elements.date.value, due: f.elements.due.value, play: R.is(f.elements.topic.value) ? f.elements.play.value : '' }, again = b && b.value === 'more'; LS.studioFormat = d.format;
       if (f.elements.outline.checked) d.script = outline(Object.assign({ hook: '' }, d));
       var it = await create(d); draw(true); if (again) { f.elements.title.value = ''; f.elements.title.focus(); toast('Saved. Add the next one.'); b.disabled = false; } else { shut(); location.hash = '#/item/' + it.id; }
     }

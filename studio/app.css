@@ -434,6 +434,14 @@ dialog.top{margin-top:12vh}
 .cplay{display:grid;gap:8px}.cplay[hidden]{display:none}.cplay .f{margin:0}.cplay .hooks button{padding:8px 12px}
 .story img.yt{width:96px;height:54px}.story img.yt.s{width:34px;height:60px;margin-inline:31px}
 
+/* time-sensitive */
+.hot{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--ink)}.hot svg{width:15px;height:15px}
+.hot.now{color:var(--late)}
+.hots{margin-bottom:16px}.hots .rows{list-style:none;padding:0;margin:0;border-left:4px solid var(--bee)}
+.hots .why{font-size:.9rem;color:var(--ink2)}
+.hr{display:grid;justify-items:end;gap:2px;font-size:.85rem;color:var(--muted);white-space:nowrap}
+.btn.on{background:var(--bee);border-color:var(--bee);color:#0c0c0d}
+
 @media (max-width:1020px) and (min-width:821px){#app{grid-template-columns:190px minmax(0,1fr)}.top,.two,.duo{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:820px){
   input:not([type=checkbox],[type=range],[type=radio]),select,textarea{font-size:16px;min-height:46px}
@@ -502,6 +510,9 @@ dialog.top{margin-top:12vh}
   dialog.low{margin-bottom:10px}
   dialog.top{margin-top:12px}
   .prompter .bar label{flex-basis:40%}
+  #view:has(>.hots){display:flex;flex-direction:column}#view:has(>.hots)>*{order:3}#view:has(>.hots)>.vh,#view:has(>.hots) .focus{order:0}#view:has(>.hots)>.hots{order:1}
+  #view:has(>.hots)>.top{display:contents}#view:has(>.hots) .goals{order:2}#view:has(>.hots) .focus,#view:has(>.hots) .goals{margin-bottom:16px}
+  .hots .row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:8px 12px}.hots .row .rt{grid-column:2/4}.hots .hr{grid-column:2;justify-items:start}
   .plays,.pick,.pc{grid-template-columns:minmax(0,1fr)}
   .prod{padding:12px}.prod .pg{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tr,.n2 .tr,.n3 .tr{grid-template-columns:minmax(0,1fr)}.th{display:none}

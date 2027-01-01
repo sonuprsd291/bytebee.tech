@@ -67,7 +67,7 @@ if ( 'import' === $do ) {
 		/* Never overwrite what was typed in the app: only empty fields are filled. */
 		$old = $have[ $new['key'] ]; $changed = false;
 		if ( ! $old['trash'] ) {
-			foreach ( array( 'keyword', 'hook', 'script', 'description', 'tags', 'thumb', 'notes', 'date', 'topic', 'play' ) as $k ) {
+			foreach ( array( 'keyword', 'hook', 'script', 'description', 'tags', 'thumb', 'notes', 'date', 'topic', 'play', 'due', 'why' ) as $k ) {
 				if ( '' === $old[ $k ] && '' !== $new[ $k ] ) { $old[ $k ] = $new[ $k ]; $changed = true; }
 			}
 		}

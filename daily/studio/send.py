@@ -3,6 +3,7 @@
 Each file is a list of items. "key" is a permanent id: a known key only gets its EMPTY fields filled, and a deleted
 item stays deleted, so this never overwrites the owner's work. Fields: key, title, format (video, short, article),
 topic, stage, date (2027-01-07), keyword, hook, script, description, tags, thumb, notes, play (review format, a key of PLAYS in studio/review.js).
+Time-sensitive ideas: due (last day worth posting) and why (one short line). They show under "Make these first".
 This repository is public: put nothing private in these files.
 """
 import base64, glob, json, os, sys, urllib.error, urllib.request
