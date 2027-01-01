@@ -192,6 +192,7 @@ function studio_radar( $report = false ) {
 			$rows = 200 === $code ? studio_parse( is_array( $r ) ? wp_remote_retrieve_body( $r ) : $r->body, 20 ) : array();
 			$key  = md5( STUDIO_FEEDS[ $n ][2] );
 			if ( $rows ) { set_transient( 'studio_last_' . $key, $rows, isset( $tube[ $n ] ) ? WEEK_IN_SECONDS : DAY_IN_SECONDS ); } else { $rows = get_transient( 'studio_last_' . $key ); $rows = is_array( $rows ) ? $rows : array(); }
+			if ( ! $rows && 'makers' === STUDIO_FEEDS[ $n ][0] ) { $rows = (array) ( json_decode( (string) file_get_contents( __DIR__ . '/makers.json' ), true )[ STUDIO_FEEDS[ $n ][1] ] ?? array() ); }
 			set_transient( 'studio_feed_' . $key, $rows, 200 === $code ? ( isset( $tube[ $n ] ) ? 120 : 30 ) * MINUTE_IN_SECONDS : 10 * MINUTE_IN_SECONDS );
 			$got[ $n ] = $rows;
 			$note[]    = STUDIO_FEEDS[ $n ][1] . ' ' . $code . ' (' . count( $rows ) . ')';
@@ -246,7 +247,11 @@ function studio_channel( $fresh = false ) {
 		foreach ( $out['videos'] as &$v ) { if ( $out['since'] && isset( $log[ $out['since'] ][ $v['id'] ] ) ) { $v['was'] = (int) $log[ $out['since'] ][ $v['id'] ]; } }
 		unset( $v );
 	}
-	set_transient( 'studio_channel', $out, $out['ok'] ? 30 * MINUTE_IN_SECONDS : 5 * MINUTE_IN_SECONDS );
+	/* YouTube's feed is down now and then: show the last good copy instead of nothing. */
+	if ( $out['ok'] ) { update_option( 'bb_studio_channel', $out, false ); }
+	$good = $out['ok'];
+	if ( ! $good && is_array( get_option( 'bb_studio_channel' ) ) ) { $out = get_option( 'bb_studio_channel' ); }
+	set_transient( 'studio_channel', $out, $good ? 30 * MINUTE_IN_SECONDS : 5 * MINUTE_IN_SECONDS );
 	return $out;
 }
 
