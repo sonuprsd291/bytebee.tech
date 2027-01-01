@@ -49,6 +49,6 @@
 | 1 Jan | [icici-bank-app-down-how-to-pay](https://bytebee.tech/icici-bank-app-down-how-to-pay/) | update | bank says net banking is back, no cyber breach |
 | 1 Jan | [ps-plus-january-2027-games](https://bytebee.tech/ps-plus-january-2027-games/) | news | live |
 | 1 Jan | [vivo-t6-lite-5g-price-in-india](https://bytebee.tech/vivo-t6-lite-5g-price-in-india/) | news | live; add the official price on 5 January |
-| 1 Jan | [jio-new-year-offer-2027-vs-airtel-vi](https://bytebee.tech/jio-new-year-offer-2027-vs-airtel-vi/) | news | scheduled 18:45 |
+| 1 Jan | [jio-new-year-offer-2027-vs-airtel-vi](https://bytebee.tech/jio-new-year-offer-2027-vs-airtel-vi/) | news | live |
 | 1 Jan | [chatgpt-go-free-year-ending-india](https://bytebee.tech/chatgpt-go-free-year-ending-india/) | news | live |
-| 1 Jan | [india-own-mobile-phone-brand-2027](https://bytebee.tech/india-own-mobile-phone-brand-2027/) | news | scheduled 20:00; update when a name or price is out |
+| 1 Jan | [india-own-mobile-phone-brand-2027](https://bytebee.tech/india-own-mobile-phone-brand-2027/) | news | live; update when a name or price is out |
