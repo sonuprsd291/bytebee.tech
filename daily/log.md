@@ -42,7 +42,7 @@
 | 31 Dec | [steam-deck-price-in-india](https://bytebee.tech/steam-deck-price-in-india/) | evergreen | live (WordPress missed the slot, live at 17:22) |
 | 31 Dec | [pen-drive-not-detected](https://bytebee.tech/pen-drive-not-detected/) | update | error messages, Mac and phone, FAQs |
 | 31 Dec | [icici-bank-app-down-how-to-pay](https://bytebee.tech/icici-bank-app-down-how-to-pay/) | news | live; bank's explanation added 1 Jan |
-| 1 Jan | [pixel-11-price-hike-india](https://bytebee.tech/pixel-11-price-hike-india/) | news | live |
+| 1 Jan | [pixel-11-price-hike-india](https://bytebee.tech/pixel-11-price-hike-india/) | news | live; discount to 31 January added in the evening, check again on 1 February |
 | 1 Jan | [best-laptop-under-50000-2026](https://bytebee.tech/best-laptop-under-50000-2026/) | rewrite (11 AM slot) | live |
 | 1 Jan | [offline-2-player-games-one-phone](https://bytebee.tech/offline-2-player-games-one-phone/) | evergreen | live |
 | 1 Jan | [usb-tethering-not-working](https://bytebee.tech/usb-tethering-not-working/) | evergreen | live |
@@ -50,3 +50,5 @@
 | 1 Jan | [ps-plus-january-2027-games](https://bytebee.tech/ps-plus-january-2027-games/) | news | live |
 | 1 Jan | [vivo-t6-lite-5g-price-in-india](https://bytebee.tech/vivo-t6-lite-5g-price-in-india/) | news | live; add the official price on 5 January |
 | 1 Jan | [jio-new-year-offer-2027-vs-airtel-vi](https://bytebee.tech/jio-new-year-offer-2027-vs-airtel-vi/) | news | scheduled 18:45 |
+| 1 Jan | [chatgpt-go-free-year-ending-india](https://bytebee.tech/chatgpt-go-free-year-ending-india/) | news | live |
+| 1 Jan | [india-own-mobile-phone-brand-2027](https://bytebee.tech/india-own-mobile-phone-brand-2027/) | news | scheduled 20:00; update when a name or price is out |
