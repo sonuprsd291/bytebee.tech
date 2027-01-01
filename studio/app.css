@@ -42,6 +42,10 @@ body.out{background:var(--night);color:#fff;color-scheme:dark}
 .hint{color:#a8a8ae;font-size:.9rem}
 .hint a{color:#fff;text-decoration:underline}
 
+.login .btn:not(.bee){background:#26262b;border-color:#3a3a40;color:#fff}
+.login summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#cfcfd4;text-decoration:underline;text-underline-offset:3px}
+.login details div{display:grid;gap:16px;padding-top:8px}
+
 /* shell */
 #app{display:grid;grid-template-columns:208px minmax(0,1fr);min-height:100dvh}
 .side{position:sticky;top:0;height:100dvh;background:var(--night);color:#c9c9ce;padding:24px 12px;display:flex;flex-direction:column;gap:4px}

@@ -34,12 +34,18 @@ header( 'Content-Type: text/html; charset=utf-8' );
 	<p class="brand"><span>Byte</span>Bee <b>Studio</b></p>
 	<h1>Plan it, film it, post it.</h1>
 	<form id="login">
-		<?php if ( $me->exists() ) : ?><p class="err">This WordPress account cannot open the Studio. Use the one that manages bytebee.tech.</p><?php endif; ?>
-		<label>WordPress username or email<input name="user" autocomplete="username" autocapitalize="none" required autofocus></label>
+<?php $no = isset( $_GET['no'] ) ? $_GET['no'] : ( $me->exists() ? 'account' : '' ); ?>
+		<?php if ( 'account' === $no ) : ?><p class="err">That account cannot open the Studio. Use the Google account that manages bytebee.tech.</p><?php endif; ?>
+		<?php if ( 'pass' === $no ) : ?><p class="err">That sign-in took too long. Please try again.</p><?php endif; ?>
+		<a class="btn bee" href="go.php">Sign in with Google</a>
+		<p class="hint">Opens the bytebee.tech login page. Choose your Google account there and you come straight back.</p>
+		<details><summary>Use a password instead</summary><div>
+		<label>WordPress username or email<input name="user" autocomplete="username" autocapitalize="none" required></label>
 		<label>Password<input name="pass" type="password" autocomplete="current-password" required></label>
 		<p class="err" role="alert" hidden></p>
-		<button class="btn bee">Sign in</button>
-		<p class="hint">Use the same login as bytebee.tech. <a href="<?php echo esc_url( site_url( 'wp-login.php?action=lostpassword' ) ); ?>">Forgot password?</a></p>
+		<button class="btn">Sign in</button>
+		<p class="hint"><a href="<?php echo esc_url( site_url( 'wp-login.php?action=lostpassword' ) ); ?>">Forgot password?</a></p>
+		</div></details>
 	</form>
 </main>
 <?php endif; ?>

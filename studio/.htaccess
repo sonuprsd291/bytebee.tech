@@ -4,8 +4,9 @@ DirectoryIndex index.php
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
-# One address only: bytebee.tech/studio goes to studio.bytebee.tech.
+# One address only: bytebee.tech/studio goes to studio.bytebee.tech. go.php is the Google sign-in step.
 RewriteCond %{HTTP_HOST} !^studio\.bytebee\.tech$ [NC]
+RewriteCond %{REQUEST_URI} !/go\.php$
 RewriteRule ^(.*)$ https://studio.bytebee.tech/$1 [R=302,L]
 RewriteCond %{HTTPS} off
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
