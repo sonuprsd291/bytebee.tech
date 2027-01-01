@@ -52,7 +52,7 @@ if ( 'import' === $do ) {
 			if ( $it['key'] && ! isset( $have[ $it['key'] ] ) ) { $have[ $it['key'] ] = $it + array( 'trash' => 'trash' === $status ); }
 		}
 	}
-	$sum = array( 'feeds' => empty( $in['check'] ) ? '' : implode( ', ', studio_radar( true ) ), 'channel' => empty( $in['check'] ) ? 0 : count( studio_channel( true )['videos'] ), 'added' => 0, 'filled' => 0, 'left' => 0 );
+	$sum = array( 'feeds' => empty( $in['check'] ) ? '' : implode( ', ', studio_radar( true ) ), 'channel' => empty( $in['check'] ) ? 0 : count( studio_channel( true )['videos'] ), 'added' => 0, 'filled' => 0, 'left' => 0, 'kept' => array() );
 	foreach ( isset( $in['items'] ) && is_array( $in['items'] ) ? $in['items'] : array() as $raw ) {
 		$new = studio_clean( is_array( $raw ) ? $raw : array() );
 		if ( ! $new['key'] || ! $new['title'] ) { fail( 'Every item needs a key and a title' ); }
@@ -66,11 +66,15 @@ if ( 'import' === $do ) {
 		}
 		/* Never overwrite what was typed in the app: only empty fields are filled. */
 		$old = $have[ $new['key'] ]; $changed = false;
-		/* "was" replaces an idea that turned out to be a repeat, but only while it is exactly as it was sent. */
+		/* "was" corrects facts: each field it names is replaced only while it still holds the text that was sent. */
 		$was = isset( $raw['was'] ) && is_array( $raw['was'] ) ? $raw['was'] : array();
-		if ( $was && ! $old['trash'] && 'idea' === $old['stage'] && '' === $old['script'] . $old['review'] . $old['hook'] && $old['title'] === ( $was['title'] ?? '' ) && $old['notes'] === ( $was['notes'] ?? '' ) ) {
-			foreach ( array( 'title', 'notes', 'keyword', 'play' ) as $k ) { $old[ $k ] = $new[ $k ]; }
-			$changed = true;
+		if ( $was && ! $old['trash'] && 'posted' !== $old['stage'] ) {
+			$was = array_intersect_key( $was, array_flip( array( 'title', 'hook', 'script', 'notes', 'why', 'keyword', 'play', 'due' ) ) );
+			$sent = studio_clean( $was );
+			foreach ( array_keys( $was ) as $k ) {
+				if ( $old[ $k ] === $new[ $k ] ) { continue; }
+				if ( $old[ $k ] === $sent[ $k ] ) { $old[ $k ] = $new[ $k ]; $changed = true; } else { $sum['kept'][] = $new['key'] . ' ' . $k; }
+			}
 		}
 		if ( ! $old['trash'] ) {
 			foreach ( array( 'keyword', 'hook', 'script', 'description', 'tags', 'thumb', 'notes', 'date', 'topic', 'play', 'due', 'why' ) as $k ) {

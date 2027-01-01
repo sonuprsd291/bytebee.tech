@@ -30,14 +30,21 @@
   "key": "hot-pixel-price",
   "format": "short",
   "topic": "Tech news",
-  "title": "Pixel 11 price hike: where the old price may survive",
+  "title": "Pixel 11 price hike: pay the old price until 31 January",
   "date": "2027-01-02",
   "due": "2027-01-05",
-  "why": "New prices were due on 1 January. Old stock will not last.",
+  "why": "New prices are live. Google's ₹10,000 discount ends on 31 January.",
   "keyword": "pixel 11 price hike",
-  "hook": "Pixel 11 ab ₹10,000 mehnga. Lekin purana price abhi bhi mil sakta hai.",
-  "notes": "Matching article: https://bytebee.tech/pixel-11-price-hike-india/\nGoogle has not announced it in public. Reports say so, from a note to sellers. Check the live price on the day you film.",
-  "script": "[Hook]\nPixel 11 ab ₹10,000 mehnga. Lekin purana price abhi bhi mil sakta hai.\n\n[What changed]\nReports ke mutabik 1 January se 256GB wale Pixel 11 ka price ₹89,999 se ₹99,999 ho raha hai. 512GB ₹1,04,999 se ₹1,19,999. Google ne khud announce nahi kiya hai, ye sellers ko bheje note se aaya hai.\n\n[Shot: today's price on the store page]\n\n[Where to look]\nNaya rate un phones par hai jo 1 January se bill hue. Jis shop ne December mein stock liya, uska price purana ho sakta hai. Pehle call karke poochho.\n\n[My advice]\nPurana price mile toh theek. Naya price dena pade, toh ruk jao aur doosre phones bhi dekho.\n\n[End]\nAise updates ke liye ByteBee follow karo."
+  "hook": "Pixel 11 ab ₹10,000 mehnga hai. Lekin 256GB wala abhi bhi purane price par mil raha hai.",
+  "notes": "Matching article, with every price: https://bytebee.tech/pixel-11-price-hike-india/\nCorrected on 1 January: the new list prices are on Google's India store, with ₹10,000 off until 31 January, 11:59 PM. All 256GB models (Pixel 11, Pro, Pro XL) cost the same as before. All 512GB models cost ₹5,000 more than before, even after the discount.\nOffers can change: check the final price at checkout on the day you film.",
+  "script": "[Hook]\nPixel 11 ab ₹10,000 mehnga hai. Lekin 256GB wala abhi bhi purane price par mil raha hai.\n\n[What changed]\n1 January se Pixel 11 256GB ka list price ₹89,999 se ₹99,999 ho gaya hai. Lekin Google ke store par ₹10,000 ka discount hai, 31 January tak. Matlab aap abhi bhi ₹89,999 hi doge.\n\n[Shot: Google store page with today's price and the discount]\n\n[The catch]\n512GB wala discount ke baad bhi ₹5,000 mehnga hai. Pehle ₹1,04,999 tha, ab ₹1,09,999. Iske liye dukaan par bhi poochho. Jinke paas December ka stock hai, unka price purana ho sakta hai.\n\n[My advice]\n256GB Pixel 11 lena hi hai, toh 31 January se pehle lo. Jaldi nahi hai, toh 7 January ke naye launches dekh lo. Discount tab bhi chalu hona chahiye. Checkout par final price zaroor dekhna.\n\n[End]\nAise updates ke liye ByteBee follow karo.",
+  "was": {
+   "title": "Pixel 11 price hike: where the old price may survive",
+   "hook": "Pixel 11 ab ₹10,000 mehnga. Lekin purana price abhi bhi mil sakta hai.",
+   "script": "[Hook]\nPixel 11 ab ₹10,000 mehnga. Lekin purana price abhi bhi mil sakta hai.\n\n[What changed]\nReports ke mutabik 1 January se 256GB wale Pixel 11 ka price ₹89,999 se ₹99,999 ho raha hai. 512GB ₹1,04,999 se ₹1,19,999. Google ne khud announce nahi kiya hai, ye sellers ko bheje note se aaya hai.\n\n[Shot: today's price on the store page]\n\n[Where to look]\nNaya rate un phones par hai jo 1 January se bill hue. Jis shop ne December mein stock liya, uska price purana ho sakta hai. Pehle call karke poochho.\n\n[My advice]\nPurana price mile toh theek. Naya price dena pade, toh ruk jao aur doosre phones bhi dekho.\n\n[End]\nAise updates ke liye ByteBee follow karo.",
+   "notes": "Matching article: https://bytebee.tech/pixel-11-price-hike-india/\nGoogle has not announced it in public. Reports say so, from a note to sellers. Check the live price on the day you film.",
+   "why": "New prices were due on 1 January. Old stock will not last."
+  }
  },
  {
   "key": "hot-nothing-4c",
