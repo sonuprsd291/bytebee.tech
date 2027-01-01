@@ -180,16 +180,19 @@ function studio_radar( $report = false ) {
 		if ( ! is_array( $got[ $n ] ) || $report ) { $need[ $n ] = array( 'url' => $f[2], 'type' => 'GET', 'headers' => array( 'Accept' => 'application/rss+xml, application/xml, text/xml, */*' ) ); }
 	}
 	if ( $need ) {
+		/* YouTube refuses several requests at once, so its channels are read one after another. */
+		$tube = array_filter( $need, function ( $r ) { return false !== strpos( $r['url'], '//www.youtube.com/' ); } );
 		try {
-			$res = WpOrg\Requests\Requests::request_multiple( $need, array( 'timeout' => 10, 'connect_timeout' => 5, 'useragent' => 'Mozilla/5.0 (compatible; ByteBeeStudio; RSS reader)', 'verify' => ABSPATH . WPINC . '/certificates/ca-bundle.crt' ) );
+			$res = WpOrg\Requests\Requests::request_multiple( array_diff_key( $need, $tube ), array( 'timeout' => 10, 'connect_timeout' => 5, 'useragent' => 'Mozilla/5.0 (compatible; ByteBeeStudio; RSS reader)', 'verify' => ABSPATH . WPINC . '/certificates/ca-bundle.crt' ) );
 		} catch ( Throwable $e ) { $res = array(); }
+		foreach ( $tube as $n => $r ) { $res[ $n ] = wp_remote_get( $r['url'], array( 'timeout' => 6 ) ); }
 		foreach ( $need as $n => $x ) {
 			$r    = isset( $res[ $n ] ) ? $res[ $n ] : null;
-			$code = $r instanceof WpOrg\Requests\Response ? $r->status_code : 0;
-			$rows = 200 === $code ? studio_parse( $r->body, 20 ) : array();
+			$code = $r instanceof WpOrg\Requests\Response ? $r->status_code : (int) ( is_array( $r ) ? wp_remote_retrieve_response_code( $r ) : 0 );
+			$rows = 200 === $code ? studio_parse( is_array( $r ) ? wp_remote_retrieve_body( $r ) : $r->body, 20 ) : array();
 			$key  = md5( STUDIO_FEEDS[ $n ][2] );
-			if ( $rows ) { set_transient( 'studio_last_' . $key, $rows, DAY_IN_SECONDS ); } else { $rows = get_transient( 'studio_last_' . $key ); $rows = is_array( $rows ) ? $rows : array(); }
-			set_transient( 'studio_feed_' . $key, $rows, $code === 200 ? 30 * MINUTE_IN_SECONDS : 10 * MINUTE_IN_SECONDS );
+			if ( $rows ) { set_transient( 'studio_last_' . $key, $rows, isset( $tube[ $n ] ) ? WEEK_IN_SECONDS : DAY_IN_SECONDS ); } else { $rows = get_transient( 'studio_last_' . $key ); $rows = is_array( $rows ) ? $rows : array(); }
+			set_transient( 'studio_feed_' . $key, $rows, 200 === $code ? ( isset( $tube[ $n ] ) ? 120 : 30 ) * MINUTE_IN_SECONDS : 10 * MINUTE_IN_SECONDS );
 			$got[ $n ] = $rows;
 			$note[]    = STUDIO_FEEDS[ $n ][1] . ' ' . $code . ' (' . count( $rows ) . ')';
 		}
