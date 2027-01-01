@@ -66,6 +66,12 @@ if ( 'import' === $do ) {
 		}
 		/* Never overwrite what was typed in the app: only empty fields are filled. */
 		$old = $have[ $new['key'] ]; $changed = false;
+		/* "was" replaces an idea that turned out to be a repeat, but only while it is exactly as it was sent. */
+		$was = isset( $raw['was'] ) && is_array( $raw['was'] ) ? $raw['was'] : array();
+		if ( $was && ! $old['trash'] && 'idea' === $old['stage'] && '' === $old['script'] . $old['review'] . $old['hook'] && $old['title'] === ( $was['title'] ?? '' ) && $old['notes'] === ( $was['notes'] ?? '' ) ) {
+			foreach ( array( 'title', 'notes', 'keyword', 'play' ) as $k ) { $old[ $k ] = $new[ $k ]; }
+			$changed = true;
+		}
 		if ( ! $old['trash'] ) {
 			foreach ( array( 'keyword', 'hook', 'script', 'description', 'tags', 'thumb', 'notes', 'date', 'topic', 'play', 'due', 'why' ) as $k ) {
 				if ( '' === $old[ $k ] && '' !== $new[ $k ] ) { $old[ $k ] = $new[ $k ]; $changed = true; }
@@ -91,7 +97,7 @@ switch ( $do ) {
 		out( array( 'ok' => true ) );
 
 	case 'refresh':
-		out( array( 'items' => studio_items(), 'articles' => studio_articles(), 'topics' => studio_topics(), 'goals' => studio_goals(), 'nonce' => wp_create_nonce( 'bb_studio' ) ) );
+		out( array( 'items' => studio_items(), 'articles' => studio_articles(), 'topics' => studio_topics(), 'goals' => studio_goals(), 'gear' => studio_gear(), 'recent' => studio_recent(), 'nonce' => wp_create_nonce( 'bb_studio' ) ) );
 
 	case 'save':
 		$item = isset( $in['item'] ) && is_array( $in['item'] ) ? $in['item'] : array();
@@ -127,6 +133,9 @@ switch ( $do ) {
 	case 'goals':
 		update_option( 'bb_studio_goals', studio_goals( ( isset( $in['goals'] ) && is_array( $in['goals'] ) ? $in['goals'] : array() ) + studio_goals() ), false );
 		out( array( 'goals' => studio_goals() ) );
+
+	case 'gear':
+		out( array( 'gear' => studio_gear( isset( $in['items'] ) && is_array( $in['items'] ) ? $in['items'] : array() ) ) );
 
 	case 'radar':
 		out( array( 'stories' => studio_radar() ) );

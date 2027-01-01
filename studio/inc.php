@@ -120,6 +120,31 @@ function studio_goals( $in = null ) {
 	return $out;
 }
 
+/* What the owner said about their gadgets and filming gear. Private: kept in WordPress, never in a file. */
+function studio_gear( $add = array() ) {
+	$all = get_option( 'bb_studio_gear', array() );
+	$all = is_array( $all ) ? $all : array();
+	foreach ( array_slice( $add, 0, 100 ) as $g ) {
+		if ( ! is_array( $g ) ) { continue; }
+		$k = isset( $g['k'] ) && is_string( $g['k'] ) ? substr( sanitize_key( $g['k'] ), 0, 40 ) : '';
+		if ( ! $k || ( ! isset( $all[ $k ] ) && count( $all ) >= 400 ) ) { continue; }
+		$row = array();
+		foreach ( array( 'n' => 120, 't' => 20, 'slot' => 30, 'price' => 12, 'note' => 1000 ) as $f => $max ) { $row[ $f ] = isset( $g[ $f ] ) && is_scalar( $g[ $f ] ) ? mb_substr( trim( wp_check_invalid_utf8( (string) $g[ $f ] ) ), 0, $max ) : ''; }
+		$row['s']     = isset( $g['s'] ) && in_array( $g['s'], array( 'own', 'ask', 'no' ), true ) ? $g['s'] : 'own';
+		$row['since'] = isset( $g['since'] ) && is_string( $g['since'] ) && preg_match( '/^\d{4}-\d\d-\d\d$/', $g['since'] ) ? $g['since'] : '';
+		if ( '' !== $row['n'] ) { $all[ $k ] = $row; }
+	}
+	if ( $add ) { update_option( 'bb_studio_gear', $all, false ); }
+	return (object) $all;
+}
+
+/* The newest videos the app has read from the channel, without asking YouTube again. */
+function studio_recent() {
+	$c = get_transient( 'studio_channel' );
+	$c = is_array( $c ) && ! empty( $c['videos'] ) ? $c : get_option( 'bb_studio_channel' );
+	return is_array( $c ) && isset( $c['videos'] ) ? $c['videos'] : array();
+}
+
 /* ---------- ideas feed: public RSS, headlines and links only ---------- */
 const STUDIO_FEEDS = array(
 	array( 'news', 'Gadgets 360', 'https://feeds.feedburner.com/gadgets360-latest' ),

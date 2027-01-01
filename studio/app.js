@@ -3,7 +3,7 @@
 'use strict';
 var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
-var R = window.Review, S = JSON.parse($('#boot').textContent), LS = {};
+var R = window.Review, Lib = window.Library, S = JSON.parse($('#boot').textContent), LS = {};
 try { LS = window.localStorage; } catch (e) { }
 
 async function api(what, data, opts) {
@@ -136,12 +136,41 @@ var byDate = function (a, b) { return byHot(a, b) || b.star - a.star || (a.date 
 var progress = function (i) { var t = tasks(i.stage, i), n = t.filter(function (x) { return i.done.indexOf(x) > -1; }).length; return { n: n, of: t.length, next: t.find(function (x) { return i.done.indexOf(x) < 0; }) }; };
 var late = function (i) { return i.date && i.date < today() && i.stage !== 'posted'; };
 
+/* ---------- what is already posted, so nothing repeats ---------- */
+var STOP = /^(the|and|for|you|your|this|that|with|from|what|which|review|best|buy|worth|it|is|in|india|price|video|short|hai|aur|kya|gadget|gadgets|new|under|should|how|ever|before|after|does|have)$/;
+var terms = function (s) { return s.toLowerCase().replace(/[^a-z0-9₹\s]/g, ' ').split(/\s+/).filter(function (w, k, a) { return w.length > 2 && !STOP.test(w) && a.indexOf(w) === k; }); };
+var ytId = function (u) { var m = /(?:v=|shorts\/|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; };
+/* The list read from the channel, plus newer uploads, plus what was marked Posted here. */
+function covered() {
+  var out = Lib.COVERED.slice(), has = {}; out.forEach(function (c) { has[c.id] = 1; });
+  ((S.channel && S.channel.ok && S.channel.videos) || S.recent || []).slice().reverse().forEach(function (v) { if (has[v.id]) { var c = out.find(function (x) { return x.id === v.id; }); c.views = Math.max(c.views, v.views); c.date = v.date; return; } has[v.id] = 1; out.unshift({ id: v.id, f: v.short ? 'short' : 'video', title: v.title, about: '', type: 'New', play: '', views: v.views, date: v.date }); });
+  S.items.forEach(function (i) { var id = ytId(i.link); if (i.stage !== 'posted' || i.format === 'article' || (id && has[id])) return; out.unshift({ id: id, f: i.format, title: i.title, about: '', type: 'New', play: i.play, views: 0, date: i.date, item: i.id }); });
+  return out;
+}
+/* kind "same": this video exists. kind "more": the product was covered, but this is a new angle. */
+function repeats(i) {
+  if (i.format === 'article' || i.stage === 'posted') return null;
+  var t = i.title + ' ' + (i.keyword || '') + ' ' + R.read(i).items.map(function (p) { return p.name; }).join(' '), w = terms(i.title);
+  var L = covered().filter(function (c) { if (c.item && c.item === i.id) return false; if (c.re) return c.re.test(t); var x = terms(c.title), n = x.filter(function (y) { return w.indexOf(y) > -1; }).length; return n > 2 && n / Math.min(x.length, w.length) >= .7; });
+  if (!L.length) return null;
+  var fresh = /^(days|versus|ladder|old|truth)$/.test(i.play || '') && !L.some(function (c) { return c.play === i.play; }), deeper = i.format === 'video' && !L.some(function (c) { return c.f === 'video'; });
+  return { list: L, kind: fresh || deeper ? 'more' : 'same', why: fresh ? 'This is a new angle' : deeper ? 'Go deeper than the Short' : '' };
+}
+var isSame = function (i) { var r = repeats(i); return !!r && r.kind === 'same' && i.same !== true; };
+var urlOf = function (c) { return c.item ? '#/item/' + c.item : c.id ? 'https://www.youtube.com/' + (c.f === 'video' ? 'watch?v=' : 'shorts/') + c.id : 'https://www.instagram.com/bytebee.tech/'; };
+var cLink = function (c) { return '<a href="' + esc(urlOf(c)) + '"' + (c.item ? '' : ' target="_blank" rel="noopener"') + '>' + esc(c.title) + '</a>' + (c.views ? ' (' + num(c.views) + ' views)' : ''); };
+function seenNote(i) {
+  var r = repeats(i); if (!r) return '';
+  return '<div class="seenb ' + (r.kind === 'same' ? 'same' : 'angle') + '">' + ic(r.kind === 'same' ? 'again' : 'check') + '<p><b>' + (r.kind === 'same' ? 'You already posted this.' : 'Already covered. ' + r.why + '.') + '</b> ' + r.list.slice(0, 2).map(cLink).join(', ') + '.' + (r.kind === 'same' ? ' Use a new angle, like after weeks of use or this against that.' : ' Do not show the same things again.') + '</p></div>';
+}
+
 /* ---------- pieces ---------- */
 var I = {
   today: '<path d="M4 11.5 12 4l8 7.5V20h-5.5v-5h-5v5H4z"/>', board: '<path d="M4 5h4.5v14H4zM10 5h4.5v9H10zM16 5h4v6h-4z"/>',
   calendar: '<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>', ideas: '<path d="M9 17.5h6M10 20.5h4M8.5 14.5a6 6 0 1 1 7 0c-.6.6-.9 1.2-1 2.5h-5c-.1-1.300-.4-1.900-1-2.500z"/>',
   desk: '<path d="M6 4.500h12V20H6zM9 3h6v3H9zM9 11.500l1.500 1.500 3-3.500M9 16.500h6"/>',
   film: '<path d="M3.5 7h11.500v10H3.500zM15 10.500l5.500-3v9l-5.500-3z"/>', results: '<path d="M4 20h16M6.500 16.500v-5M12 16.500V5M17.500 16.500V9"/>',
+  gear: '<path d="M4 8h4l1.500-2.500h5L16 8h4v11H4z"/><circle cx="12" cy="13.200" r="3.300"/>', again: '<path d="M5 11a7 7 0 0 1 12.500-3.500L20 10M20 5v5h-5M19 13a7 7 0 0 1-12.500 3.500L4 14M4 19v-5h5"/>',
   clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', left: '<path d="m14.5 6-6 6 6 6"/>', right: '<path d="m9.5 6 6 6-6 6"/>', search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',
   play: '<path d="M8 5.5v13l10.500-6.500z"/>', pause: '<path d="M8 5.5v13M16 5.5v13"/>', check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>', star: '<path d="m12 4 2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/>',
   more: '<path d="M5.500 12h.01M12 12h.01M18.500 12h.01" stroke-width="3"/>', list: '<path d="M4 6.500h16M4 12h16M4 17.500h16"/>', copy: '<path d="M9 9h11v11H9zM15 9V4H4v11h5"/>', bin: '<path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7"/>', out: '<path d="M14 4.500H5v15h9M10.500 12H20M16.500 8.500 20 12l-3.500 3.500"/>', theme: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/>', down: '<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>', link: '<path d="M13.500 5H19v5.500M19 5l-8 8M10 6H5v13h13v-5"/>',
@@ -167,7 +196,7 @@ function cover(i, big) {
 }
 function card(i) {
   var p = progress(i), st = stagesFor(i.format), nx = st[st.indexOf(i.stage) + 1];
-  return '<article class="card" draggable="true" data-id="' + i.id + '"><a class="cl" href="#/item/' + i.id + '">' + cover(i) + '<span class="cb"><strong>' + esc(i.title) + '</strong><span class="cm">' + tag(i.topic) + (i.date ? '<span class="' + (late(i) ? 'late' : '') + '">' + when(i.date) + '</span>' : '') + heat(i) + '</span></span></a>' +
+  return '<article class="card" draggable="true" data-id="' + i.id + '"><a class="cl" href="#/item/' + i.id + '">' + cover(i) + '<span class="cb"><strong>' + esc(i.title) + '</strong><span class="cm">' + tag(i.topic) + (i.date ? '<span class="' + (late(i) ? 'late' : '') + '">' + when(i.date) + '</span>' : '') + heat(i) + (isSame(i) ? '<span class="late">Already posted</span>' : '') + '</span></span></a>' +
     '<div class="cf"><span class="bar" role="img" aria-label="' + p.n + ' of ' + p.of + ' steps done"><i style="width:' + p.n / p.of * 100 + '%"></i></span>' + iconBtn('star', i.star ? 'Remove star' : 'Star', 'star', i.id, 'mini' + (i.star ? ' on' : '')) + (nx ? '<button class="mini next" data-act="advance" data-v="' + i.id + '">' + stageName(nx, i.format) + ic('right') + '</button>' : '') + '</div></article>';
 }
 function row(i, plain) {
@@ -272,11 +301,12 @@ V.calendar = function () {
 };
 
 /* ---------- Ideas: news, trends and the website's own articles ---------- */
-var FEEDS = [['plays', 'Review formats'], ['makers', 'What reviewers post'], ['news', 'Tech news'], ['updates', 'Android and Windows'], ['ai', 'AI'], ['trends', 'Trending in India'], ['site', 'Your articles']], FTOPIC = { news: 'Tech news', updates: 'Updates', ai: 'AI', trends: 'Tech news' };
+var FEEDS = [['plays', 'Review formats'], ['covered', 'Already posted'], ['makers', 'What reviewers post'], ['news', 'Tech news'], ['updates', 'Android and Windows'], ['ai', 'AI'], ['trends', 'Trending in India'], ['site', 'Your articles']], FTOPIC = { news: 'Tech news', updates: 'Updates', ai: 'AI', trends: 'Tech news' };
 V.ideas = function () {
   var h = head('Find ideas', btn('new', 'New idea', 'plus', 'bee'), 'Save a story and it lands on your board with the source attached.') + '<div class="tabs show" role="group" aria-label="Source">' + FEEDS.map(function (f) { return '<button aria-pressed="' + (UI.feed === f[0]) + '" data-act="feed" data-v="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>' + (UI.feed === 'plays' ? '' : '<div class="filters"><input type="search" data-ui="q" value="' + esc(UI.q) + '" placeholder="Search these" aria-label="Search">' + (UI.feed === 'makers' ? seg('best', [['', 'Newest'], ['1', 'Doing best']], UI.best, 'Order') : '') + '</div>');
   if (UI.feed === 'plays') return h + plays();
   var q = UI.q.toLowerCase(), hit = function (x) { return !q || x.toLowerCase().indexOf(q) > -1; };
+  if (UI.feed === 'covered') return h + posts(hit);
   if (UI.feed === 'site') {
     var arts = S.articles.filter(function (a) { return a.status !== 'draft' && hit(a.title); }), st = { publish: 'Live', future: 'Scheduled' };
     return h + (arts.length ? '<div class="rows">' + arts.map(function (a) { return story({ title: a.title, url: a.url || a.edit, meta: '<span>' + st[a.status] + ' ' + when(a.date) + '</span><span>' + esc(a.topics.join(', ')) + '</span>', img: a.thumb, key: 'site:' + a.id, src: a.url || a.title }); }).join('') + '</div>' : empty('No articles match.'));
@@ -290,6 +320,12 @@ V.ideas = function () {
   }
   return h + (list.length ? '<div class="rows">' + list.slice(0, 60).map(function (r) { return story({ title: r.title, url: r.url, meta: '<span>' + esc(r.source) + '</span>' + (r.at ? '<span>' + ago(r.at) + '</span>' : '') + (r.traffic ? '<span>' + esc(r.traffic) + ' searches</span>' : ''), about: r.about, key: 'feed:' + S.radar.indexOf(r), src: r.url || r.title }); }).join('') + '</div>' : empty(q ? 'No stories match.' : 'These sources did not answer just now. Try again in a few minutes.', btn('reradar', 'Try again')));
 };
+function posts(hit) {
+  var all = covered(), L = all.filter(function (c) { return hit(c.title + ' ' + c.about + ' ' + c.type); }), n = function (f) { return all.filter(function (c) { return c.f === f; }).length; };
+  return '<p class="cm note">' + n('video') + ' long videos, ' + n('short') + ' Shorts and ' + n('reel') + ' posts that are only on Instagram. New ideas are checked against this list. New uploads join it on their own.</p>' + (L.length ? '<div class="rows vids">' + L.map(function (c) {
+    return '<div class="row story">' + (c.id ? '<img class="yt' + (c.f === 'short' ? ' s' : '') + '" src="https://i.ytimg.com/vi/' + esc(c.id) + '/mqdefault.jpg" alt="" loading="lazy">' : '<span class="yt none">' + ic('short') + '</span>') + '<span class="rt"><strong><a href="' + esc(urlOf(c)) + '"' + (c.item ? '' : ' target="_blank" rel="noopener"') + '>' + esc(c.title) + '</a></strong><span class="cm">' + [c.f === 'video' ? 'Long video' : c.f === 'reel' ? 'Instagram' : 'Short', esc(c.about), c.date ? when(c.date) : '', c.views ? num(c.views) + ' views' : ''].filter(Boolean).map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span></span></div>';
+  }).join('') + '</div><p class="cm note">Views of older videos were read on 1 January 2027.</p>' : empty('Not posted yet. Nothing in your videos matches that.'));
+}
 function plays() {
   return ['video', 'short'].map(function (f) {
     return '<h2 class="ph">' + (f === 'video' ? 'Long videos' : 'Shorts') + '</h2><div class="plays">' + Object.keys(R.PLAYS).filter(function (k) { return R.PLAYS[k].f === f; }).map(function (k) {
@@ -306,7 +342,7 @@ function guess(t) {
 function story(s) {
   var made = S.items.filter(function (i) { return s.src && i.notes.indexOf(s.src) > -1; });
   return '<div class="row story">' + (s.video ? '<img class="yt' + (s.video.short ? ' s' : '') + '" src="https://i.ytimg.com/vi/' + esc(s.video.video) + '/mqdefault.jpg" alt="" loading="lazy">' : '') + (s.img ? '<img src="' + esc(s.img) + '" alt="" loading="lazy">' : '') + '<span class="rt"><strong>' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' : esc(s.title)) + '</strong>' + (s.about ? '<span class="ab">' + esc(s.about) + '</span>' : '') + '<span class="cm">' + s.meta + '</span></span>' +
-    (made.length ? '<a class="btn" href="#/item/' + made[0].id + '">' + ic('check') + 'Saved</a>' : '') + '<span class="sv">' + ['short', 'video'].concat(s.key.indexOf('site') ? ['article'] : []).map(function (f) { return '<button class="btn" data-act="savestory" data-v="' + f + '" data-key="' + s.key + '" aria-label="Save as ' + FORMATS[f] + '">' + ic(f) + FORMATS[f].replace('Long video', 'Long') + '</button>'; }).join('') + '</span></div>';
+    (s.video && !made.length && (repeats({ title: s.title, format: s.video.short ? 'short' : 'video', play: '' }) || {}).kind === 'same' ? '<span class="late">You posted this</span>' : '') + (made.length ? '<a class="btn" href="#/item/' + made[0].id + '">' + ic('check') + 'Saved</a>' : '') + '<span class="sv">' + ['short', 'video'].concat(s.key.indexOf('site') ? ['article'] : []).map(function (f) { return '<button class="btn" data-act="savestory" data-v="' + f + '" data-key="' + s.key + '" aria-label="Save as ' + FORMATS[f] + '">' + ic(f) + FORMATS[f].replace('Long video', 'Long') + '</button>'; }).join('') + '</span></div>';
 }
 async function getRadar() {
   if (getRadar.on) return; getRadar.on = true;
@@ -330,6 +366,50 @@ V.desk = function () {
     }).join('') + '</div>' : '') +
     (none.length ? '<h2' + (got.length ? ' class="gap"' : '') + '>Reviews that need a product</h2><div class="rows">' + none.sort(byDate).map(function (i) { return row(i); }).join('') + '</div>' : got.length ? '' : empty('No reviews yet. Pick a format and plan your first one.', btn('feed', 'See review formats', 'ideas', 'bee', 'plays')));
 };
+
+/* ---------- My gear: what the owner has, and ideas from it ---------- */
+var SLOTS = ['Camera or phone', 'Mic', 'Light', 'Tripod', 'Editing app', 'Other'];
+/* Known gadgets with the owner's answers on top, then anything they added. */
+function gear() {
+  var mine = S.gear || {}, out = Lib.GEAR.map(function (g) { return Object.assign({}, g, mine[g.k] || {}); }), known = {}; Lib.GEAR.forEach(function (g) { known[g.k] = 1; });
+  Object.keys(mine).forEach(function (k) { if (!known[k]) out.push(Object.assign({ k: k, ideas: [], c: '' }, mine[k])); }); return out;
+}
+var GTOPIC = { audio: 'Audio and wearables', watch: 'Audio and wearables', phone: 'Phone review', laptop: 'Laptop review' };
+var TYPES = function () { return Object.keys(R.TESTS).map(function (k) { return [k, R.TESTS[k][0]]; }).concat([['film', 'Filming gear']]); };
+var postsOf = function (g) { if (/^(macbook|bag|kbcover|pebble|k11)$/.test(g.k)) return covered().filter(function (c) { return c.id === 'EW88h-uNXMg'; }); var x = { title: g.n, format: 'short', play: '' }, src = Lib.COVERED.filter(function (c) { return g.c && new RegExp(g.c, 'i').test(c.title + ' ' + c.about); }); return src.length ? src : (repeats(x) || { list: [] }).list; };
+/* New angles only: nothing that is posted, and nothing that is already on the board. */
+function gearIdeas() {
+  var own = gear().filter(function (g) { return g.s === 'own'; }), has = {}, out = []; own.forEach(function (g) { has[g.k] = g; });
+  var add = function (a, gs) { out.push({ format: a[0], play: a[1], title: a[2], hook: a[3] || '', gs: gs }); };
+  Lib.SETS.forEach(function (s) { var gs = s.of ? s.of.map(function (k) { return has[k]; }).filter(Boolean) : own.filter(function (g) { return g.t !== 'film'; }); if (gs.length >= s.need) add(s.idea, s.of ? gs : []); });
+  own.forEach(function (g) {
+    if (g.ideas.length) { g.ideas.forEach(function (a) { add(a, [g]); }); return; } if (g.t === 'film') return;
+    var n = g.n, x = postsOf(g).length; if (!x) add(['short', 'quick', n + ': worth it or waste?', 'One test will tell you if ' + n + ' is any good.'], [g]);
+    add(['video', 'days', n + ' after real use: would I buy it again?', 'The first-day reviews of ' + n + ' missed this.'], [g]); add(['video', 'versus', n + ' or a cheaper one: can you tell?', 'Same job, two prices. Watch the same test on both.'], [g]);
+  });
+  var on = S.items.map(function (i) { return (i.title + '\n' + i.notes).toLowerCase(); }), turn = {};
+  out = out.filter(function (o) { var t = o.title.toLowerCase(); return !on.some(function (x) { return x.indexOf(t) > -1; }) && (repeats(o) || {}).kind !== 'same'; });
+  /* One idea from each gadget before the second from any. Gadgets not in a video yet go first. */
+  return out.map(function (o, k) { var g = o.gs.length === 1 ? o.gs[0].k : 'set', n = turn[g] = (turn[g] || 0) + 1; return [g === 'set' ? 0 : postsOf(o.gs[0]).length ? n : n - .5, k, o]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+}
+V.gear = function () {
+  var all = gear(), own = all.filter(function (g) { return g.s === 'own'; }), ask = all.filter(function (g) { return g.s === 'ask'; }), ideas = UI.gideas = gearIdeas(), film = own.filter(function (g) { return g.t === 'film'; }), things = own.filter(function (g) { return g.t !== 'film'; }), gone_ = all.filter(function (g) { return g.s === 'no'; }), max = UI.moreg ? 200 : 8;
+  return head('My gear', btn('addgear', 'Add gear', 'plus', 'bee'), 'What you have, and new video ideas from it. Anything you already posted stays out.') +
+    (ask.length ? '<section class="askg"><div class="h2r"><h2>Do you still have these? <small>' + ask.length + ' from your videos</small></h2>' + btn('ownall', 'Yes, all of them', 'check') + '</div><ul>' + ask.slice(0, UI.morea ? 200 : 8).map(function (g) { return '<li><span>' + esc(g.n) + '</span><button class="btn" data-act="own" data-v="' + esc(g.k) + '" aria-label="Yes, I have ' + esc(g.n) + '">Yes</button><button class="btn" data-act="notmine" data-v="' + esc(g.k) + '" aria-label="No, I do not have ' + esc(g.n) + '">No</button></li>'; }).join('') + '</ul>' + (ask.length > 8 && !UI.morea ? btn('morea', 'Show all ' + ask.length, '', 'text') : '') + '</section>' : '') +
+    '<h2>Ideas from your gear</h2>' + (ideas.length ? '<div class="rows">' + ideas.slice(0, max).map(function (o, k) { var r = repeats(o) || o.gs.some(function (g) { return postsOf(g).length; }); return '<div class="row gi"><span class="rt"><strong>' + esc(o.title) + '</strong><span class="cm"><span>' + FORMATS[o.format] + '</span><span>' + R.PLAYS[o.play].name + '</span><span>' + (r ? 'New angle on something you posted' : 'Not posted yet') + '</span></span></span>' + btn('plangear', 'Plan it', 'plus', '', k) + '</div>'; }).join('') + '</div>' + (ideas.length > max ? btn('moreg', 'Show all ' + ideas.length + ' ideas', '', 'text') : '') : empty('No new ideas left. Add a gadget, or say yes to the ones you still have.', btn('addgear', 'Add gear', 'plus'))) +
+    '<h2 class="gap">Gadgets you have <small>' + things.length + '</small></h2><div class="gears">' + things.map(function (g) { var p = postsOf(g); return '<button class="gcard" data-act="editgear" data-v="' + esc(g.k) + '"><strong>' + esc(g.n) + '</strong><span class="cm">' + [(TYPES().find(function (t) { return t[0] === g.t; }) || ['', ''])[1], R.rupee(g.price), g.since ? 'Since ' + fmt(g.since, { month: 'short', year: 'numeric' }) : ''].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</span><span class="cm">' + (p.length ? 'In ' + p.length + (p.length > 1 ? ' posts' : ' post') : 'Not in a video yet') + '</span></button>'; }).join('') + '</div>' +
+    '<h2 class="gap">Filming gear</h2><div class="gears">' + SLOTS.slice(0, 5).map(function (s) { var L = film.filter(function (g) { return g.slot === s; }); return L.length ? L.map(function (g) { return '<button class="gcard" data-act="editgear" data-v="' + esc(g.k) + '"><span class="cm">' + s + '</span><strong>' + esc(g.n) + '</strong></button>'; }).join('') : '<button class="gcard add" data-act="addfilm" data-v="' + s + '">' + ic('plus') + 'Add ' + s.toLowerCase() + '</button>'; }).join('') + film.filter(function (g) { return SLOTS.indexOf(g.slot) < 0 || g.slot === 'Other'; }).map(function (g) { return '<button class="gcard" data-act="editgear" data-v="' + esc(g.k) + '"><span class="cm">Other</span><strong>' + esc(g.n) + '</strong></button>'; }).join('') + '</div>' +
+    (gone_.length ? '<details class="goneg"><summary>Not with you any more (' + gone_.length + ')</summary><p>' + gone_.map(function (g) { return '<button class="btn" data-act="own" data-v="' + esc(g.k) + '">' + esc(g.n) + ', I have it again</button>'; }).join(' ') + '</p></details>' : '');
+};
+function gearDialog(g) {
+  var old = !!g.k; dialog('<form data-form="gear" data-k="' + esc(g.k || '') + '" class="compose"><header><h2>' + (old ? 'Edit gear' : 'Add gear') + '</h2>' + iconBtn('shut', 'Close', 'x') + '</header><input name="n" class="big" maxlength="120" required value="' + esc(g.n || '') + '" placeholder="Name and model" aria-label="Name" autocomplete="off">' +
+    '<div class="g2"><label class="f"><span>Type</span><select name="t">' + opts(TYPES(), g.t || 'home') + '</select></label><label class="f slot"' + (g.t === 'film' ? '' : ' hidden') + '><span>Used as</span><select name="slot">' + opts(SLOTS.map(pair), g.slot || 'Other') + '</select></label><label class="f"><span>Price paid, ₹</span><input name="price" inputmode="numeric" maxlength="12" value="' + esc(g.price || '') + '"></label><label class="f"><span>Using since</span><input type="date" name="since" value="' + esc(g.since || '') + '"></label></div>' +
+    '<label class="f"><span>Anything worth remembering</span><textarea name="note" rows="3" maxlength="1000" placeholder="What you like, what broke, what people ask about it">' + esc(g.note || '') + '</textarea></label><footer>' + (old ? btn('notmine', 'I do not have it any more', '', '', g.k) : '<button class="btn" name="go" value="more">Save and add another</button>') + '<button class="btn bee" name="go" value="ok">Save</button></footer></form>');
+  $('#dlg .big').focus();
+}
+async function saveGear(list) { var r = await api('gear', { items: list }); S.gear = r.gear; }
+var slim = function (g, d) { return Object.assign({ k: g.k, n: g.n, t: g.t, slot: g.slot || '', price: g.price || '', since: g.since || '', note: g.note || '', s: g.s }, d); };
+async function setGear(list, msg, back) { try { await saveGear(list); shut(); draw(true); toast(msg, back && 'Undo', back && function () { setGear(back, 'Put back'); }); } catch (e) { trouble(e); } }
 
 /* ---------- Film day ---------- */
 V.film = function () {
@@ -370,7 +450,7 @@ async function getChannel() {
 }
 
 /* ---------- shell and routing ---------- */
-var VIEWS = { today: 'Today', board: 'Board', calendar: 'Calendar', desk: 'Reviews', ideas: 'Find ideas', film: 'Film day', results: 'Results' }, view = 'today';
+var VIEWS = { today: 'Today', board: 'Board', calendar: 'Calendar', desk: 'Reviews', ideas: 'Find ideas', gear: 'My gear', film: 'Film day', results: 'Results' }, view = 'today';
 var THEMES = { auto: 'Auto', light: 'Light', dark: 'Dark' };
 function theme(v) { if (v) LS.studioTheme = v; document.documentElement.dataset.theme = LS.studioTheme || 'auto'; }
 theme();
@@ -428,12 +508,14 @@ function composer(pre) {
   dialog('<form data-form="new" class="compose"><header><h2>New idea</h2>' + iconBtn('shut', 'Close', 'x') + '</header><input name="title" class="big" maxlength="200" placeholder="What is it about?" aria-label="Title" required autocomplete="off">' +
     '<fieldset class="fmts"><legend>Format</legend>' + Object.keys(FORMATS).map(function (k) { return '<label><input type="radio" name="format" value="' + k + '"' + (k === f ? ' checked' : '') + '><span>' + ic(k) + FORMATS[k] + '</span></label>'; }).join('') + '</fieldset>' +
     [['Reviews', R.is, ''], ['Everything else', other, btn('newtopic', 'Add a topic', 'plus', 'dash')]].map(function (g) { return '<fieldset class="tops"><legend>' + g[0] + '</legend>' + S.topics.filter(g[1]).map(function (t) { return '<label style="--c:' + color(t) + '"><input type="radio" name="topic" value="' + esc(t) + '"' + (t === (pre.topic || UI.topic) ? ' checked' : '') + '><span>' + esc(t) + '</span></label>'; }).join('') + g[2] + '</fieldset>'; }).join('') +
-    '<div class="cplay" hidden><label class="f"><span>Review format</span><select name="play">' + playOpts(f, pre.play || '') + '</select></label><div class="hooks"></div></div>' +
+    '<div id="cseen" aria-live="polite"></div><div class="cplay" hidden><label class="f"><span>Review format</span><select name="play">' + playOpts(f, pre.play || '') + '</select></label><div class="hooks"></div></div>' +
     '<div class="crow"><label>Post on <input type="date" name="date" value="' + esc(pre.date || '') + '"></label><label>Urgent until <input type="date" name="due"></label><label class="chk"><input type="checkbox" name="outline" checked>Start with a script outline</label></div><footer><button class="btn" name="go" value="more">Save and add another</button><button class="btn bee" name="go" value="open">Save and open</button></footer></form>');
   cplay(); $('#dlg .big').focus();
 }
+function cseen() { var f = $('#dlg form'); $('#cseen').innerHTML = f.title.value.trim().length > 3 ? seenNote({ title: f.elements.title.value, format: f.elements.format.value, play: R.is(f.elements.topic.value) ? f.elements.play.value : '' }) : ''; }
 /* The review format shows only for review topics, with titles to start from. */
 function cplay() {
+  cseen();
   var f = $('#dlg form'), t = f.elements.topic.value, p = R.PLAYS[f.elements.play.value]; $('.cplay', f).hidden = !R.is(t);
   $('.cplay .hooks', f).innerHTML = p ? p.titles.map(function (h) { return '<button type="button" data-act="title">' + esc(R.fill(h, { topic: t, keyword: '' })) + '</button>'; }).join('') : '';
 }
@@ -447,7 +529,7 @@ function planDialog() {
   open_().forEach(function (i) { if (i.date in load) load[i.date]++; });
   var all = open_().filter(function (i) { return i.date in load; }), rn = all.filter(function (i) { return R.is(i.topic); }).length, tn = all.length;
   ['video', 'short'].forEach(function (f) {
-    var has = open_().filter(function (i) { return i.format === f && i.date in load; }).length, pool = open_().filter(function (i) { return i.format === f && !i.date; }).sort(function (a, b) { return byHot(a, b) || b.star - a.star || rank.indexOf(b.stage) - rank.indexOf(a.stage) || a.id - b.id; });
+    var has = open_().filter(function (i) { return i.format === f && i.date in load; }).length, pool = open_().filter(function (i) { return i.format === f && !i.date && !isSame(i); }).sort(function (a, b) { return byHot(a, b) || b.star - a.star || rank.indexOf(b.stage) - rank.indexOf(a.stage) || a.id - b.id; });
     for (var k = has; k < S.goals[f] && pool.length; k++) {
       var want = (rn + .5) / (tn + 1) < S.goals.reviews / 100, at_ = hot(pool[0]) ? 0 : Math.max(0, pool.findIndex(function (i) { return R.is(i.topic) === want; })), it = pool.splice(at_, 1)[0], first = f === 'video' || it.stage === 'idea' ? 2 : 1, d = (hot(it) ? [t].concat(Object.keys(load)) : []).filter(function (x, k, a) { return x <= it.due && a.indexOf(x) === k; }).concat(hot(it) ? [] : Object.keys(load).filter(function (x) { return x >= plus(t, first); })).sort(function (a, b) { return load[a] - load[b] || a.localeCompare(b); })[0];
       load[d]++; rows.push([it, d]); tn++; if (R.is(it.topic)) rn++;
@@ -488,7 +570,7 @@ function closeItem() { if (!E) return; flush(); E = null; $('#sheet').hidden = t
 function paint() {
   var it = E.it;
   $('#sheet').innerHTML = '<form class="sheet" data-form="item" autocomplete="off"><header class="sh">' + iconBtn('close', 'Back', 'left', null, 'close') + '<span id="saved" role="status">Saved</span>' + iconBtn('istar', 'Star', 'star', null, it.star ? 'on' : '') + iconBtn('dup', 'Make a copy', 'copy') + iconBtn('trash', 'Delete', 'bin') + '</header>' +
-    '<div class="ih"><textarea name="title" class="title" rows="1" maxlength="200" aria-label="Title" placeholder="Title">' + esc(it.title) + '</textarea><div class="meta"><select name="format" aria-label="Format">' + fmtOpts(it.format) + '</select><select name="topic" aria-label="Topic">' + topicOpts(it.topic) + '</select><label>Post on <input type="date" name="date" value="' + esc(it.date) + '"></label><label title="The last day this is worth posting. Leave empty if it can wait.">Urgent until <input type="date" name="due" value="' + esc(it.due) + '"></label></div></div>' +
+    '<div class="ih"><textarea name="title" class="title" rows="1" maxlength="200" aria-label="Title" placeholder="Title">' + esc(it.title) + '</textarea><div class="meta"><select name="format" aria-label="Format">' + fmtOpts(it.format) + '</select><select name="topic" aria-label="Topic">' + topicOpts(it.topic) + '</select><label>Post on <input type="date" name="date" value="' + esc(it.date) + '"></label><label title="The last day this is worth posting. Leave empty if it can wait.">Urgent until <input type="date" name="due" value="' + esc(it.due) + '"></label></div><div id="iseen">' + seenNote(it) + '</div></div>' +
     '<div class="ib"><aside id="flow"></aside><div class="im"><div class="tabs show" role="group" aria-label="Part">' + tabsFor(it).map(function (t) { return '<button type="button" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div id="pane"></div></div></div></form>';
   flow(); pane(); grow($('.title'));
 }
@@ -563,6 +645,7 @@ function pane() {
 var links = function (s) { var u = (s.match(/https:\/\/[^\s<>"]+/g) || []).slice(0, 6); return '<p class="kids" id="nl">' + u.map(function (x) { return '<a target="_blank" rel="noopener" href="' + esc(x) + '">' + esc(x.replace(/^https:\/\/(www\.)?/, '').slice(0, 60)) + '</a>'; }).join('') + '</p>'; };
 /* Everything that follows the typing: counts, timeline, title check, previews. */
 function live() {
+  var sn = $('#iseen'), sh_ = seenNote(E.it); if (sn && sn.dataset.h !== sh_) { sn.innerHTML = sh_; sn.dataset.h = sh_; }
   var it = E.it, a = it.format === 'article', c = function (n, t, bad) { var e = $('#sheet [data-c="' + n + '"]'); if (e) { e.textContent = t; e.classList.toggle('late', !!bad); } };
   if (a) c('description', it.description.length + ' of 158', it.description.length > 158); else { c('description', num(it.description.length) + ' of 5,000'); c('tags', it.tags.length + ' of 500'); }
   if ($('#tl')) $('#tl').innerHTML = timeline(it);
@@ -667,8 +750,21 @@ var chosen = function () { return S.items.filter(function (i) { return UI.picked
 
 /* ---------- actions ---------- */
 var A = {
+  addgear: function () { gearDialog({}); }, addfilm: function (v) { gearDialog({ t: 'film', slot: v }); }, editgear: function (v) { gearDialog(gear().find(function (g) { return g.k === v; })); },
+  own: function (v) { var g = gear().find(function (x) { return x.k === v; }); setGear([slim(g, { s: 'own' })], g.n + ' added to your gear', [slim(g)]); },
+  notmine: function (v) { var g = gear().find(function (x) { return x.k === v; }); setGear([slim(g, { s: 'no' })], 'Taken off your gear', [slim(g)]); },
+  ownall: function () { var L = gear().filter(function (g) { return g.s === 'ask'; }); setGear(L.map(function (g) { return slim(g, { s: 'own' }); }), L.length + ' added to your gear', L.map(function (g) { return slim(g); })); },
+  moreg: function () { UI.moreg = 1; draw(true); }, morea: function () { UI.morea = 1; draw(true); },
+  plangear: async function (v, el) {
+    var o = UI.gideas[+v], old = repeats(o), ns = o.gs.map(function (g) { return g.n; }), names = ns.length ? ns.join(', ') : 'everything on your gear list'; el.disabled = true;
+    var d = { title: o.title, format: o.format, play: o.play, hook: o.hook, topic: o.gs.length === 1 && GTOPIC[o.gs[0].t] || (o.gs.length && o.gs.every(function (g) { return g.t === 'audio'; }) ? 'Audio and wearables' : 'Gadget review') };
+    d.notes = 'From your gear: ' + names + '\nIdea: ' + o.title + '\nThe first line is a draft. Change it if it is not true for you.' + o.gs.filter(function (g) { return g.note; }).map(function (g) { return '\nYour note on ' + g.n + ': ' + g.note; }).join('') + (old ? '\n\nAlready posted, so do not show the same things again:\n' + old.list.slice(0, 5).map(function (c) { return c.title + ' ' + urlOf(c); }).join('\n') : '');
+    if (o.gs.length) d.review = JSON.stringify({ kind: R.TESTS[o.gs[0].t] ? o.gs[0].t : 'other', items: o.gs.slice(0, 20).map(function (g) { return Object.assign(blank(), { name: g.n, price: g.price || '', from: 'Already had it', state: 'test', since: g.since || '' }); }) });
+    d.script = outline(d);
+    try { var it = await create(d); draw(true); toast('On your board, script outline ready', 'Open it', function () { location.hash = '#/item/' + it.id; }); } catch (e) { el.disabled = false; trouble(e); }
+  },
   new: function () { composer({}); }, newon: function (v) { composer({ date: v }); }, shut: shut, palette: palette, goals: goalsDialog, planweek: planDialog,
-  menu: function () { dialog('<div class="menu"><a href="#/film" data-act="shut">' + ic('film') + 'Film day</a><a href="#/results" data-act="shut">' + ic('results') + 'Results</a><button data-act="palette">' + ic('search') + 'Search</button><button data-act="planweek">' + ic('calendar') + 'Plan my week</button><button data-act="goals">' + ic('results') + 'Weekly goals</button><button data-act="theme">' + ic('theme') + THEMES[LS.studioTheme || 'auto'] + ' theme</button><button data-act="logout">' + ic('out') + 'Sign out</button></div>', 'low'); },
+  menu: function () { dialog('<div class="menu"><a href="#/gear" data-act="shut">' + ic('gear') + 'My gear</a><a href="#/film" data-act="shut">' + ic('film') + 'Film day</a><a href="#/results" data-act="shut">' + ic('results') + 'Results</a><button data-act="palette">' + ic('search') + 'Search</button><button data-act="planweek">' + ic('calendar') + 'Plan my week</button><button data-act="goals">' + ic('results') + 'Weekly goals</button><button data-act="theme">' + ic('theme') + THEMES[LS.studioTheme || 'auto'] + ' theme</button><button data-act="logout">' + ic('out') + 'Sign out</button></div>', 'low'); },
   theme: function () { var k = Object.keys(THEMES), n = k[(k.indexOf(LS.studioTheme || 'auto') + 1) % 3]; theme(n); draw(true); if ($('#dlg').open) A.menu(); else toast(THEMES[n] + ' theme'); },
   layout: function (v) { LS.studioLayout = UI.layout = v; draw(true); }, sort: function (v) { UI.sort = v; draw(true); }, col: function (v) { UI.col = v; draw(true); }, feed: function (v) { UI.feed = v; if (view !== 'ideas') { location.hash = '#/ideas'; return; } draw(true); }, best: function (v) { UI.best = v; draw(true); },
   useplay: function (v) { composer({ play: v, format: R.PLAYS[v].f, topic: { market: 'Marketplace finds', cheap: 'Marketplace finds', best: 'Buying guide', old: 'Phone review', first: 'Phone review' }[v] || 'Gadget review' }); }, newreview: function () { composer({ topic: 'Gadget review', play: 'single', format: 'video' }); },
@@ -696,7 +792,7 @@ var A = {
     try { var vs = S.channel.videos; for (var k = 0; k < vs.length; k++) { var x = vs[k]; if (S.items.some(function (i) { return i.link.indexOf(x.id) > -1; })) continue; await create({ title: x.title, format: x.short ? 'short' : 'video', stage: 'posted', date: x.date, topic: guess(x.title), link: 'https://www.youtube.com/' + (x.short ? 'shorts/' : 'watch?v=') + x.id }); n++; } toast(n + ' videos added. Check the topics.'); } catch (e) { trouble(e); }
     draw(true);
   },
-  backup: function () { download('bytebee-studio-' + today() + '.json', new Blob([JSON.stringify({ saved: new Date().toISOString(), topics: S.topics, goals: S.goals, items: S.items }, null, 1)], { type: 'application/json' })); toast('Backup downloaded'); },
+  backup: function () { download('bytebee-studio-' + today() + '.json', new Blob([JSON.stringify({ saved: new Date().toISOString(), topics: S.topics, goals: S.goals, gear: S.gear, items: S.items }, null, 1)], { type: 'application/json' })); toast('Backup downloaded'); },
   prompt: function (v) { prompter(spoken(find(v).script)); },
   /* item page */
   close: function () { location.hash = '#/' + view; }, tab: function (v) { UI.tab = v; pane(); },
@@ -754,7 +850,8 @@ document.addEventListener('input', function (e) {
   if (d.web != null) { if (t.checked) LS.removeItem('studioNoWeb'); else LS.studioNoWeb = 1; draw(true); return; }
   if (d.pick) { if (d.pick === 'all') shown().forEach(function (i) { UI.picked[i.id] = t.checked; }); else UI.picked[d.pick] = t.checked; draw(true); return; }
   if (d.id && (d.shot || d.task)) { var it = find(d.id); change(it, d.shot ? { shots: flip(it.shots, d.shot) } : { done: flip(it.done, d.task) }); return; }
-  if (t.closest('[data-form="new"]')) { if (/^(topic|play|format)$/.test(t.name)) cplay(); return; }
+  if (t.closest('[data-form="new"]')) { if (/^(topic|play|format)$/.test(t.name)) cplay(); else if (t.name === 'title') cseen(); return; }
+  if (t.closest('[data-form="gear"]')) { if (t.name === 't') $('#dlg .slot').hidden = t.value !== 'film'; return; }
   if (!E || !t.closest('[data-form="item"]')) return;
   if (d.r) { setReview(t); return; }
   if (d.task) { E.it.done = flip(E.it.done, d.task); flow(); var o = $$('#flow [data-task]').find(function (x) { return x.dataset.task === d.task; }); if (o) o.focus(); touch(200); return; }
@@ -782,6 +879,10 @@ document.addEventListener('submit', async function (e) {
   if (b) b.disabled = true;
   try {
     if (k === 'goals') { S.goals = (await api('goals', { goals: { video: +f.video.value, short: +f.short.value, article: +f.article.value, reviews: +f.reviews.value } })).goals; shut(); draw(true); }
+    if (k === 'gear') {
+      var q = f.elements, known = gear().find(function (g) { return g.k === f.dataset.k; }), more = b && b.value === 'more', film = q.t.value === 'film', rec = { k: f.dataset.k || 'my' + Date.now().toString(36), n: q.n.value, t: q.t.value, slot: film ? q.slot.value : '', price: q.price.value, since: q.since.value, note: q.note.value, s: known && known.s !== 'no' ? known.s : 'own' };
+      await saveGear([rec]); draw(true); if (more) { gearDialog({ t: rec.t, slot: rec.slot }); toast('Saved. Add the next one.'); } else { shut(); toast('Saved'); } return;
+    }
     if (k === 'plan') { var n = 0; $$('select', f).forEach(function (s) { if (s.value) { n++; change(find(s.name.slice(1)), { date: s.value }, 1); } }); shut(); draw(true); await line; toast(n ? n + ' added to your calendar' : 'Nothing added'); }
     if (k === 'new') {
       var d = { title: f.elements.title.value, format: f.elements.format.value, topic: f.elements.topic.value || '', date: f.elements.date.value, due: f.elements.due.value, play: R.is(f.elements.topic.value) ? f.elements.play.value : '' }, again = b && b.value === 'more'; LS.studioFormat = d.format;
@@ -798,7 +899,7 @@ document.addEventListener('keydown', function (e) {
   if (d || $('.prompter')) return;
   if (e.key === 'Escape' && E) { A.close(); return; }
   if (field || E || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.key === 'n') { e.preventDefault(); composer({}); } else if (e.key === '/') { e.preventDefault(); palette(); } else if (+e.key >= 1 && +e.key <= 7) location.hash = '#/' + Object.keys(VIEWS)[+e.key - 1];
+  if (e.key === 'n') { e.preventDefault(); composer({}); } else if (e.key === '/') { e.preventDefault(); palette(); } else if (+e.key >= 1 && +e.key <= 8) location.hash = '#/' + Object.keys(VIEWS)[+e.key - 1];
 });
 
 /* Drag a card to another stage, or a calendar entry to another day. */

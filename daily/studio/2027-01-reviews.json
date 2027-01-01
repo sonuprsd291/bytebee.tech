@@ -3,10 +3,14 @@
   "key": "rev-meesho-500",
   "format": "video",
   "topic": "Marketplace finds",
-  "play": "market",
-  "title": "I ordered 5 Meesho gadgets under ₹500. This is what came",
-  "notes": "You already did 6 Meesho gadgets. This time show each listing photo beside the real thing. Add the products on the Review tab: price, where you bought them, and what happened.",
-  "keyword": "meesho gadgets under 500"
+  "play": "days",
+  "title": "6 Meesho gadgets, one month later: what survived?",
+  "notes": "Follow-up to your video from 29 November 2026 (https://www.youtube.com/watch?v=vjXPUWKLaNE), not a repeat. Show each thing as it looked in that video, then as it is today: mouse pad, desk mats, rotating stand, Shinchan stand, laptop sleeve, earphone case, lamp. Say which ones you still use and which broke. Write only what you can show.",
+  "keyword": "meesho gadgets review",
+  "was": {
+   "title": "I ordered 5 Meesho gadgets under ₹500. This is what came",
+   "notes": "You already did 6 Meesho gadgets. This time show each listing photo beside the real thing. Add the products on the Review tab: price, where you bought them, and what happened."
+  }
  },
  {
   "key": "rev-desk-1000",
