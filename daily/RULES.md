@@ -127,3 +127,9 @@ Queue after those 7: terms-and-condition, then the other posts that the Marketin
 - `daily/posts/<name>/titles.txt` with `slug: title` lines (60 characters or fewer) changes the Google title of live posts.
 - Phones: compact story rows with the clean picture, topic strip under the header, comments folded after "Read next". Keep tables to four short columns; words and prices must not split.
 - Privacy policy, Terms, About, Contact and Apps are edited in `daily/posts/page-*/page.html`. Update the privacy policy when a new tracking or embed service is added.
+
+## ByteBee Studio (studio.bytebee.tech, 1 January 2027)
+
+The owner's private planner for Shorts, long videos and articles. Code: `studio/` (PHP and plain JavaScript, no build). Sign-in and storage are WordPress's own. `studio.yml` uploads it on every push that touches it.
+- To put an idea or script in the app, add items to a `daily/studio/<name>.json` file (format in `daily/studio/send.py`) and push. A known `key` only gets its empty fields filled, so the owner's edits are safe. The repository is public: nothing private in those files.
+- It reads the website's articles (live, scheduled, drafts) by itself. Publishing still goes through `daily/posts/`.

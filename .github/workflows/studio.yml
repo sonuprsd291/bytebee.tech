@@ -1,0 +1,39 @@
+name: ByteBee Studio
+
+# Uploads studio/ to public_html/studio, the folder that studio.bytebee.tech serves.
+# Then sends changed daily/studio/*.json files to the app as new ideas or scripts.
+on:
+  push:
+    branches: [main]
+    paths: ['studio/**', 'daily/studio/**', '.github/workflows/studio.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-studio
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Upload the app
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./studio/
+          server-dir: ./studio/
+          dangerous-clean-slate: false
+      - name: Check the app and send ideas
+        env:
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+        run: python3 daily/studio/send.py
