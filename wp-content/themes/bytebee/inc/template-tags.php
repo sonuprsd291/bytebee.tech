@@ -225,7 +225,7 @@ function bytebee_apps() {
 function bytebee_app_boxes() {
 	$text = array(
 		'Joyzo'   => array( __( 'Voice rooms and party games with friends', 'bytebee' ), __( 'Talk live and play Ludo or Snakes & Ladders from different places. Free for Android, now in review on Google Play.', 'bytebee' ) ),
-		'Quad Up' => array( __( '17 games for 1 to 4 players on one phone', 'bytebee' ), __( 'Carrom, racing, tanks and more, with or without internet. Now in review on Google Play.', 'bytebee' ) ),
+		'Quad Up' => array( __( '22 games for 1 to 4 players on one phone', 'bytebee' ), __( 'Carrom, racing, tanks and more, with or without internet. Now in review on Google Play.', 'bytebee' ) ),
 	);
 	$out = '';
 	foreach ( bytebee_apps() as $name => $url ) {

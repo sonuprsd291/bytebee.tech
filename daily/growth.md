@@ -7,13 +7,13 @@
 ## From the 31 December audit: do these first, one a day in the 11 AM slot (they replace a new article that day)
 
 1. DONE 31 Dec: power bank guide (links in the table, top pick button, Duracell button).
-2. best-laptop-under-50000-2026: rewrite with today's India prices and sources, five laptops, a short table with Amazon search links, a button under each laptop, half the length (it had 95 bullets), a new rendered picture with a hook. Same slug, `update: yes`.
+2. DONE 1 Jan (recheck prices monthly): best-laptop-under-50000-2026: rewrite with today's India prices and sources, five laptops, a short table with Amazon search links, a button under each laptop, half the length (it had 95 bullets), a new rendered picture with a hook. Same slug, `update: yes`.
 3. best-controller-under-2000-evofox-one-s-review: price and button near the top. Sonu confirmed on 31 Dec having used it, but gave no details yet: write no first-hand claims beyond what Sonu sends (how long, likes, dislikes, video link). Replace the old comparison table with a normal one. New rendered picture.
 4. The Chipolo and Walmart posts: add India relevance (what it costs here, alternatives sold in India) or keep them out of internal links.
 
 ## Evergreen order (low competition first, in groups that support each other)
 
-1. USB and storage: USB tethering not working; external hard disk not detected
+1. USB and storage: (USB tethering done 1 Jan) external hard disk not detected
 2. iPhone help: iPhone storage full; iPhone battery health; transfer data from Android to iPhone
 3. AI help: best AI for students; ChatGPT Go free offer (check that it still runs)
 4. Launch day, 7 January: official prices in the iQOO, Xiaomi and Oppo posts within the hour, then "iQOO 16 price in India"
@@ -21,11 +21,11 @@
 
 ## Promote our own apps (owner's request, 31 December 2026; free methods only)
 
-ByteBee makes Joyzo (joyzo.bytebee.tech: voice rooms and party games online) and Quad Up (quadup.bytebee.tech: 17 games for 1 to 4 players on one phone). Neither is on Google Play yet. Facts: /apps/ and the two sites.
+ByteBee makes Joyzo (joyzo.bytebee.tech: voice rooms and party games online) and Quad Up (quadup.bytebee.tech: 22 games for 1 to 4 players on one phone). Neither is on Google Play yet. Facts: /apps/ and the two sites.
 
 One of these guides at a time, at most two a week, in the 11 AM or 2 PM slot:
 
-1. Offline games for 2 players on one phone (Quad Up)
+1. DONE 1 Jan: Offline games for 2 players on one phone (Quad Up)
 2. Party games for 4 players on one phone (Quad Up)
 3. How to play Ludo online with friends and talk at the same time (Joyzo)
 4. Games to play on a train or trip without internet (Quad Up)

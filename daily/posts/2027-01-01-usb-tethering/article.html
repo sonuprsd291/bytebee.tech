@@ -1,0 +1,73 @@
+<!--
+title: USB Tethering Not Working? Check the Cable First, Then This One Windows Driver
+seo_title: USB Tethering Not Working? Fixes for Windows
+slug: usb-tethering-not-working
+cats: 15,16,17
+kw: usb tethering not working
+excerpt: USB tethering not working or greyed out on your phone? Check the cable, turn on the right setting, and fix the Remote NDIS driver in Windows 11, step by step.
+status: future
+date: 2027-01-01T17:00:00
+image: image.jpg
+alt: White phone joined by a thick yellow cable to a USB plug on a blue background
+caption: Illustration by ByteBee. Not an actual product design.
+hook: [panel right] IT CHARGES|BUT NO NET?
+-->
+<aside data-label="It charges, so the cable is fine?">No. Some cables carry only power. The phone charges, but the computer never sees it, and the tethering switch stays grey.</aside>
+<p><strong>When USB tethering is not working, the usual cause is a charge-only cable or a tethering switch that turned itself off.</strong> Try a cable that you know can copy files, unlock the phone, and turn on USB tethering again. If Windows still has no internet, repair the Remote NDIS driver.</p>
+<h2>Which problem do you have?</h2>
+<table><thead><tr><th>What you see</th><th>Likely cause</th><th>Go to</th></tr></thead><tbody>
+<tr><td>USB tethering is greyed out</td><td>Cable or port</td><td>Step 1</td></tr>
+<tr><td>It is on, but the PC shows nothing</td><td>Windows driver</td><td>Step 4</td></tr>
+<tr><td>The PC is connected, with no internet</td><td>Mobile data, VPN or plan</td><td>Step 3</td></tr>
+<tr><td>It drops every few minutes</td><td>Power saving or a loose cable</td><td>Step 5</td></tr>
+<tr><td>You use a Mac</td><td>Not supported</td><td>See below</td></tr>
+</tbody></table>
+<h2>Step 1: Why is USB tethering greyed out?</h2>
+<p>The switch works only when the phone detects a computer.</p>
+<ol>
+<li>Plug the phone straight into the computer, not into a hub.</li>
+<li>Unlock the phone and look for a USB notification.</li>
+<li>If there is none, change the cable. Use one that has copied photos before.</li>
+<li>Try another port. If no port works, use our <a href="/if-your-usb-device-keeps-disconnecting-isolate-the-port-before-you-buy-a-replacement/">USB two-swap test</a> to find the faulty part.</li>
+</ol>
+<h2>Step 2: Turn on USB tethering again</h2>
+<p>Many phones switch it off each time you unplug.</p>
+<ul>
+<li><strong>Most Android phones:</strong> <a href="https://support.google.com/android/answer/9059108?hl=en-IN">swipe down, touch and hold Hotspot</a>, and turn on USB tethering.</li>
+<li><strong>Samsung:</strong> Settings, Connections, Mobile Hotspot and Tethering, USB tethering.</li>
+<li><strong>Can't find it?</strong> Search for "tethering" in Settings. The name of the menu differs between brands.</li>
+</ul>
+<h2>Step 3: Connected, but no internet?</h2>
+<ol>
+<li>Turn off Wi-Fi on the phone and open a website with mobile data. If that fails, the problem is your network, not the cable.</li>
+<li>Turn off any VPN or custom Private DNS on the phone for now.</li>
+<li>Turn on the Wi-Fi hotspot and connect the laptop to it. If that fails too, your operator may be limiting tethering. Google says <a href="https://support.google.com/android/answer/9059108?hl=en-IN">some operators limit it or charge extra</a>.</li>
+<li>Unplug the LAN cable from the PC, and turn off its Wi-Fi. Windows may be using the wrong connection.</li>
+</ol>
+<p>If the laptop says connected with no internet on Wi-Fi as well, follow our guide to <a href="/wifi-connected-but-no-internet/">Wi-Fi connected but no internet</a>.</p>
+<h2>Step 4: Fix the Remote NDIS driver in Windows 11</h2>
+<p>Windows treats your phone as a network card. It needs the right driver for that, and you <a href="https://thewindowsclub.com/usb-tethering-not-working">already have it in Windows</a>. Do not download a driver from an unknown site.</p>
+<ol>
+<li>Connect the phone and turn on USB tethering.</li>
+<li>Right-click Start and open Device Manager.</li>
+<li>Expand <strong>Network adapters</strong>. Look for "Remote NDIS based Internet Sharing Device". It may be under <strong>Other devices</strong> with a yellow mark.</li>
+<li>Right-click it and choose Update driver.</li>
+<li>Choose Browse my computer for drivers, then Let me pick from a list.</li>
+<li>Clear the tick from "Show compatible hardware".</li>
+<li>Choose Microsoft, then Remote NDIS based Internet Sharing Device. Click Next and accept the warning.</li>
+<li>Restart the computer and turn on tethering again.</li>
+</ol>
+<p>Some newer phones appear as <a href="https://windowsforum.com/tutorials/android-usb-tethering-not-working-on-windows-10-or-11-fix-no-internet-and-rndis-drivers.451108/">"UsbNcm Host Device"</a> instead. If yours does and has no yellow mark, leave the driver alone.</p>
+<p>Not sure which entry is your phone? Turn tethering off and watch which line disappears.</p>
+<h2>Step 5: Tethering keeps disconnecting</h2>
+<ol>
+<li>In Device Manager, expand Universal Serial Bus controllers.</li>
+<li>Open each USB Root Hub, go to Power Management, and clear "Allow the computer to turn off this device to save power".</li>
+<li>Change the cable if the connection drops when you touch it.</li>
+</ol>
+<h2>Does USB tethering work on a Mac?</h2>
+<p>Not with an Android phone. Google's help page says <a href="https://support.google.com/android/answer/9059108?hl=en-IN">Mac computers can't tether with Android by USB</a>. Use the Wi-Fi hotspot instead.</p>
+<h2>How to stop Windows from eating your data</h2>
+<p>Windows may start a large update as soon as it sees a fast connection. In Settings, open Network and internet, then Ethernet, and turn on <strong>Metered connection</strong>. This holds back many background downloads.</p>
+<h2>Still not working? Use this today</h2>
+<p>Turn on the Wi-Fi hotspot, keep the phone plugged in to charge, and carry on with your work. Bluetooth tethering is a second option, but it is slower. If file transfer over the same cable fails as well, see <a href="/pen-drive-not-detected/">what to do when Windows does not detect a USB device</a>.</p>
