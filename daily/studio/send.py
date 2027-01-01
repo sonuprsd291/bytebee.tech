@@ -7,7 +7,7 @@ This repository is public: put nothing private in these files.
 """
 import base64, glob, json, os, sys, urllib.error, urllib.request
 
-BASES = ['https://studio.bytebee.tech/', 'https://bytebee.tech/studio/']   # the second works before the address does
+good = 'https://studio.bytebee.tech/'
 UA = {'User-Agent': 'Mozilla/5.0 (compatible; ByteBeePublisher)'}
 
 def ask(url, data=None, auth=False):
@@ -21,12 +21,9 @@ def ask(url, data=None, auth=False):
 
 def note(kind, msg): print(f'::{kind} title=studio::{msg}', flush=True)
 
-good = None
-for b in BASES:
-    s, page = ask(b); ok = s == 200 and 'id="login"' in page and 'id="boot"' not in page
-    note('notice' if ok else 'warning', f'{b} answers {s}' + ('' if ok else ': ' + ' '.join(page.split())[:200]))
-    if ok: good = good or b
-if not good: note('error', 'the app does not answer'); sys.exit(1)
+s, page = ask(good); ok = s == 200 and 'id="login"' in page and 'id="boot"' not in page
+if not ok: note('error', f'{good} answers {s}: ' + ' '.join(page.split())[:200]); sys.exit(1)
+with urllib.request.urlopen(urllib.request.Request('https://bytebee.tech/studio/', headers=UA), timeout=60) as r: note('notice' if r.url == good else 'error', f'bytebee.tech/studio/ leads to {r.url}')
 for path, want in (('inc.php', (403,)), ('.ftp-deploy-sync-state.json', (403, 404))):
     s, _ = ask(good + path); note('notice' if s in want else 'error', f'{path} answers {s}')
 s, _ = ask(good + 'api.php?do=refresh', {}); note('notice' if s == 401 else 'error', f'signed-out data request answers {s}')
