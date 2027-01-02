@@ -52,8 +52,11 @@
 | 1 Jan | [jio-new-year-offer-2027-vs-airtel-vi](https://bytebee.tech/jio-new-year-offer-2027-vs-airtel-vi/) | news | live |
 | 1 Jan | [chatgpt-go-free-year-ending-india](https://bytebee.tech/chatgpt-go-free-year-ending-india/) | news | live |
 | 1 Jan | [india-own-mobile-phone-brand-2027](https://bytebee.tech/india-own-mobile-phone-brand-2027/) | news | live; update when a name or price is out |
-| 2 Jan | [samsung-s27-launch-date-in-india](https://bytebee.tech/samsung-s27-launch-date-in-india/) | news | scheduled 08:00; update when Samsung confirms |
-| 2 Jan | [network-outage-compensation-trai-rule](https://bytebee.tech/network-outage-compensation-trai-rule/) | news | scheduled 09:30 |
-| 2 Jan | [transfer-data-from-android-to-iphone](https://bytebee.tech/transfer-data-from-android-to-iphone/) | evergreen | scheduled 11:00 |
+| 2 Jan | [samsung-s27-launch-date-in-india](https://bytebee.tech/samsung-s27-launch-date-in-india/) | news | live; update when Samsung confirms |
+| 2 Jan | [network-outage-compensation-trai-rule](https://bytebee.tech/network-outage-compensation-trai-rule/) | news | live |
+| 2 Jan | [transfer-data-from-android-to-iphone](https://bytebee.tech/transfer-data-from-android-to-iphone/) | evergreen | live |
 | 2 Jan | [ps5-price-in-india](https://bytebee.tech/ps5-price-in-india/) | evergreen | scheduled 14:00; recheck prices monthly |
 | 2 Jan | [best-ai-for-students](https://bytebee.tech/best-ai-for-students/) | evergreen | scheduled 17:00 |
+| 2 Jan | [power-bank-rules-in-flight-india](https://bytebee.tech/power-bank-rules-in-flight-india/) | news | live |
+| 2 Jan | [best-power-bank-20000mah](https://bytebee.tech/best-power-bank-20000mah/) | update | new flight limit and link added |
+| 2 Jan | [bsnl-97-plan-300gb](https://bytebee.tech/bsnl-97-plan-300gb/) | news | scheduled 15:30 |
