@@ -14,8 +14,8 @@
 ## Evergreen order (low competition first, in groups that support each other)
 
 1. USB and storage: (USB tethering done 1 Jan) external hard disk not detected
-2. iPhone help: iPhone storage full; iPhone battery health; transfer data from Android to iPhone
-3. AI help: best AI for students; ChatGPT Go free offer (check that it still runs)
+2. iPhone help: iPhone storage full; iPhone battery health (data transfer done 2 Jan)
+3. AI help: (best AI for students done 2 Jan; ChatGPT Go done 1 Jan) next: pick from a keyword check
 4. Launch day, 7 January: official prices in the iQOO, Xiaomi and Oppo posts within the hour, then "iQOO 16 price in India"
 5. Sales: Republic Day sale pages as soon as dates are official
 
